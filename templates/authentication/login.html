@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - MathEduca</title>
+    
+    <!-- CDNs -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css">
+    
+    <style>
+        /* ===== VARIABLES Y RESET ===== */
+        :root {
+            --primary-blue: #2d5af1;
+            --dark-blue: #1a3fd9;
+            --light-blue: #5d8cf7;
+            --vibrant-orange: #ff6b35;
+            --light-orange: #ff9e00;
+            --soft-orange: #ffb347;
+            --accent-teal: #00d4ff;
+            --white: #ffffff;
+            --light-gray: #f8f9fa;
+            --medium-gray: #e9ecef;
+            --dark-gray: #6c757d;
+            --text-dark: #212529;
+            --text-medium: #495057;
+            --text-light: #868e96;
+            
+            --gradient-blue: linear-gradient(135deg, #2d5af1 0%, #1a3fd9 100%);
+            --gradient-orange: linear-gradient(135deg, #ff6b35 0%, #ff9e00 100%);
+            --gradient-teal: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+            --gradient-bg: linear-gradient(135deg, #e8f0ff 0%, #fff0e6 50%, #ffe8cc 100%);
+            --gradient-side: linear-gradient(145deg, #1a3fd9 0%, #2d5af1 30%, #ff6b35 70%, #ff9e00 100%);
+            
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.15);
+            --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.18);
+            --shadow-primary: 0 8px 32px rgba(45, 90, 241, 0.2);
+            --shadow-orange: 0 8px 32px rgba(255, 107, 53, 0.2);
+            
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --radius-xl: 32px;
+            
+            --spacing-xs: 0.5rem;
+            --spacing-sm: 1rem;
+            --spacing-md: 1.5rem;
+            --spacing-lg: 2rem;
+            --spacing-xl: 3rem;
+            
+            --transition-fast: 0.2s ease;
+            --transition-normal: 0.3s ease;
+            --transition-slow: 0.5s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--gradient-bg);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-sm);
+            overflow-x: hidden;
+            position: relative;
+            line-height: 1.6;
+            color: var(--text-dark);
+        }
+        
+        /* ===== FONDO ANIMADO ===== */
+        .bg-animation {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -2;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        
+        .bg-particle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--primary-blue), transparent);
+            animation: floatParticle 20s infinite linear;
+            opacity: 0.3;
+        }
+        
+        .bg-particle:nth-child(2n) {
+            background: radial-gradient(circle, var(--vibrant-orange), transparent);
+        }
+        
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.4;
+            }
+            90% {
+                opacity: 0.4;
+            }
+            100% {
+                transform: translateY(-100px) translateX(100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* ===== CONTENEDOR PRINCIPAL ===== */
+        .login-wrapper {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .login-container {
+            display: flex;
+            width: 100%;
+            min-height: 780px;
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-xl);
+            background-color: rgba(255, 255, 255, 0.97);
+            position: relative;
+            z-index: 1;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        /* ===== LADO IZQUIERDO - ILUSTRACIÓN ===== */
+        .illustration-side {
+            flex: 1.2;
+            background: var(--gradient-side);
+            padding: var(--spacing-xl) var(--spacing-lg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            color: var(--white);
+            position: relative;
+            overflow: hidden;
+            min-width: 0;
+        }
+        
+        .illustration-content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        /* Elementos matemáticos flotantes */
+        .math-element {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: var(--white);
+            z-index: 1;
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.2));
+            opacity: 0.2;
+            animation: floatElement 20s infinite ease-in-out;
+        }
+        
+        @keyframes floatElement {
+            0%, 100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(20px, -30px) rotate(90deg);
+            }
+            50% {
+                transform: translate(-15px, 20px) rotate(180deg);
+            }
+            75% {
+                transform: translate(30px, 15px) rotate(270deg);
+            }
+        }
+        
+        .math-element:nth-child(2n) {
+            animation-delay: 5s;
+            animation-duration: 25s;
+        }
+        
+        .math-element:nth-child(3n) {
+            animation-delay: 10s;
+            animation-duration: 30s;
+        }
+        
+        /* Contenido de ilustración */
+        .illustration-title {
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            font-weight: 900;
+            margin-bottom: var(--spacing-md);
+            color: var(--white);
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            line-height: 1.2;
+        }
+        
+        .illustration-text {
+            font-size: clamp(1rem, 1.2vw, 1.25rem);
+            line-height: 1.7;
+            color: rgba(255, 255, 255, 0.95);
+            margin-bottom: var(--spacing-xl);
+            max-width: 90%;
+        }
+        
+        /* Grid de características */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .feature-card {
+            display: flex;
+            align-items: flex-start;
+            background: rgba(255, 255, 255, 0.12);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all var(--transition-normal);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.18);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .feature-icon {
+            font-size: 1.5rem;
+            margin-right: var(--spacing-sm);
+            background: var(--gradient-orange);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            min-width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: var(--radius-sm);
+            flex-shrink: 0;
+        }
+        
+        .feature-content h5 {
+            color: var(--white);
+            font-weight: 700;
+            margin-bottom: 4px;
+            font-size: 1rem;
+        }
+        
+        .feature-content p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.875rem;
+            margin-bottom: 0;
+            line-height: 1.5;
+        }
+        
+        /* Estadísticas */
+        .stats-container {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-sm);
+            text-align: center;
+        }
+        
+        .stat-item {
+            padding: var(--spacing-xs);
+        }
+        
+        .stat-number {
+            font-size: clamp(1.5rem, 2.5vw, 2.5rem);
+            font-weight: 900;
+            color: var(--white);
+            display: block;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            line-height: 1;
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-top: 6px;
+            line-height: 1.3;
+        }
+        
+        /* ===== LADO DERECHO - FORMULARIO ===== */
+        .login-side {
+            flex: 1;
+            padding: var(--spacing-xl) var(--spacing-lg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 248, 240, 0.98) 100%);
+            position: relative;
+        }
+        
+        /* Header de marca */
+        .brand-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: var(--spacing-xl);
+            position: relative;
+        }
+        
+        .brand-logo-container {
+            position: relative;
+            margin-right: var(--spacing-md);
+        }
+        
+        .brand-logo {
+            font-size: clamp(2.5rem, 4vw, 4rem);
+            background: var(--gradient-orange);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 3px 6px rgba(0,0,0,0.15));
+            position: relative;
+            z-index: 2;
+        }
+        
+        .logo-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-orange);
+            border-radius: 50%;
+            filter: blur(12px);
+            opacity: 0.6;
+            z-index: 1;
+            animation: pulseGlow 3s infinite alternate;
+        }
+        
+        @keyframes pulseGlow {
+            0% { opacity: 0.4; transform: translate(-50%, -50%) scale(0.9); }
+            100% { opacity: 0.7; transform: translate(-50%, -50%) scale(1.1); }
+        }
+        
+        .brand-title {
+            font-size: clamp(1.8rem, 3vw, 2.8rem);
+            font-weight: 900;
+            background: linear-gradient(90deg, var(--primary-blue), var(--dark-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+            line-height: 1.1;
+        }
+        
+        .brand-subtitle {
+            font-size: 0.95rem;
+            color: var(--dark-gray);
+            font-weight: 500;
+            margin-top: 4px;
+            letter-spacing: 0.3px;
+        }
+        
+        /* Encabezado del formulario */
+        .form-header {
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .form-title {
+            font-size: clamp(1.5rem, 2.5vw, 2.4rem);
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: var(--spacing-xs);
+            position: relative;
+            display: inline-block;
+        }
+        
+        .form-title:after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 60px;
+            height: 5px;
+            background: var(--gradient-orange);
+            border-radius: 3px;
+        }
+        
+        .form-subtitle {
+            color: var(--text-medium);
+            margin-top: var(--spacing-md);
+            font-size: 1rem;
+            line-height: 1.6;
+            max-width: 500px;
+        }
+        
+        .form-subtitle a {
+            color: var(--vibrant-orange);
+            font-weight: 700;
+            text-decoration: none;
+            transition: color var(--transition-fast);
+        }
+        
+        .form-subtitle a:hover {
+            color: var(--dark-blue);
+            text-decoration: underline;
+        }
+        
+        /* Campos del formulario */
+        .form-label {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            font-size: 1rem;
+            display: block;
+        }
+        
+        .input-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+            transition: transform var(--transition-normal);
+        }
+        
+        .input-group:hover {
+            transform: translateY(-3px);
+        }
+        
+        .input-group .input-group-text {
+            background: var(--gradient-blue);
+            border: none;
+            color: var(--white);
+            padding: 1rem 1.25rem;
+            font-size: 1.1rem;
+            border-radius: var(--radius-md) 0 0 var(--radius-md);
+            width: 60px;
+            justify-content: center;
+            transition: all var(--transition-normal);
+        }
+        
+        .input-group:hover .input-group-text {
+            background: var(--gradient-orange);
+        }
+        
+        .form-control {
+            padding: 1rem 1.25rem;
+            border: 2px solid var(--medium-gray);
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            transition: all var(--transition-normal);
+            font-size: 1rem;
+            background-color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+            height: auto;
+            color: var(--text-dark);
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 0.25rem rgba(45, 90, 241, 0.15);
+            background-color: var(--white);
+        }
+        
+        .form-control::placeholder {
+            color: var(--text-light);
+            opacity: 0.8;
+        }
+        
+        .is-invalid {
+            border-color: #dc3545 !important;
+        }
+        
+        /* Mensajes de error */
+        .field-error {
+            position: absolute;
+            bottom: -20px;
+            left: 0;
+            width: 100%;
+            font-size: 0.85rem;
+            color: #dc3545;
+        }
+        
+        /* Toggle de contraseña */
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            z-index: 10;
+            font-size: 1.1rem;
+            transition: all var(--transition-fast);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-sm);
+        }
+        
+        .password-toggle:hover {
+            color: var(--vibrant-orange);
+            background: rgba(45, 90, 241, 0.08);
+        }
+        
+        /* Opciones adicionales */
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-xl);
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+        }
+        
+        .remember-checkbox {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .remember-checkbox input {
+            display: none;
+        }
+        
+        .checkmark {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--primary-blue);
+            border-radius: 5px;
+            margin-right: 10px;
+            position: relative;
+            transition: all var(--transition-fast);
+            flex-shrink: 0;
+        }
+        
+        .remember-checkbox input:checked + .checkmark {
+            background: var(--gradient-blue);
+            border-color: var(--primary-blue);
+        }
+        
+        .remember-checkbox input:checked + .checkmark:after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--white);
+            font-weight: bold;
+            font-size: 12px;
+        }
+        
+        .forgot-password {
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color var(--transition-fast);
+        }
+        
+        .forgot-password:hover {
+            color: var(--vibrant-orange);
+            text-decoration: underline;
+        }
+        
+        /* Botón de envío */
+        .submit-btn {
+            background: var(--gradient-orange);
+            border: none;
+            padding: 1rem 2rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border-radius: var(--radius-md);
+            transition: all var(--transition-normal);
+            margin-top: var(--spacing-sm);
+            letter-spacing: 0.3px;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            width: 100%;
+            box-shadow: var(--shadow-orange);
+            color: var(--white);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .submit-btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-blue);
+            transition: left var(--transition-normal);
+            z-index: -1;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(255, 107, 53, 0.25);
+        }
+        
+        .submit-btn:hover:before {
+            left: 0;
+        }
+        
+        .submit-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        /* Registro */
+        .register-section {
+            margin-top: var(--spacing-xl);
+            text-align: center;
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            background: rgba(45, 90, 241, 0.03);
+            border: 1px solid rgba(45, 90, 241, 0.1);
+        }
+        
+        .register-text {
+            color: var(--text-medium);
+            margin-bottom: var(--spacing-md);
+            font-size: 1rem;
+        }
+        
+        .register-btn {
+            border: 2px solid var(--primary-blue);
+            color: var(--primary-blue);
+            padding: 0.875rem 2rem;
+            font-weight: 700;
+            border-radius: var(--radius-md);
+            transition: all var(--transition-normal);
+            background: var(--white);
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            min-width: 200px;
+        }
+        
+        .register-btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-orange);
+            transition: left var(--transition-normal);
+            z-index: -1;
+        }
+        
+        .register-btn:hover {
+            color: var(--white);
+            border-color: transparent;
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-orange);
+        }
+        
+        .register-btn:hover:before {
+            left: 0;
+        }
+        
+        /* Footer del formulario */
+        .form-footer {
+            margin-top: var(--spacing-xl);
+            text-align: center;
+            padding-top: var(--spacing-md);
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .footer-text {
+            color: var(--text-light);
+            font-size: 0.875rem;
+            margin-bottom: 0;
+        }
+        
+        /* Alertas */
+        .alert {
+            border-radius: var(--radius-md);
+            border: none;
+            box-shadow: var(--shadow-sm);
+            padding: var(--spacing-md);
+            border-left: 6px solid;
+            margin-bottom: var(--spacing-lg);
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .alert-success {
+            background-color: rgba(46, 204, 113, 0.12);
+            color: #27ae60;
+            border-left-color: #27ae60;
+        }
+        
+        .alert-danger {
+            background-color: rgba(231, 76, 60, 0.12);
+            color: #c0392b;
+            border-left-color: #c0392b;
+        }
+        
+        /* ===== RESPONSIVE DESIGN ===== */
+        /* Desktop grande */
+        @media (min-width: 1200px) {
+            .login-container {
+                min-height: 780px;
+            }
+        }
+        
+        /* Desktop pequeño / Tablet horizontal */
+        @media (max-width: 1199px) and (min-width: 992px) {
+            .login-container {
+                min-height: 700px;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        /* Tablet vertical */
+        @media (max-width: 991px) {
+            .login-container {
+                flex-direction: column;
+                min-height: auto;
+                max-width: 800px;
+                margin: 0 auto;
+            }
+            
+            .illustration-side,
+            .login-side {
+                padding: var(--spacing-lg) var(--spacing-md);
+            }
+            
+            .illustration-side {
+                padding-top: var(--spacing-xl);
+                padding-bottom: var(--spacing-xl);
+            }
+            
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: var(--spacing-sm);
+            }
+            
+            .math-element {
+                width: 80px;
+                height: 80px;
+                font-size: 2rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        /* Teléfono grande */
+        @media (max-width: 767px) {
+            .login-container {
+                border-radius: var(--radius-lg);
+            }
+            
+            .illustration-side,
+            .login-side {
+                padding: var(--spacing-md) var(--spacing-sm);
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+                gap: var(--spacing-sm);
+            }
+            
+            .feature-card {
+                padding: var(--spacing-sm);
+            }
+            
+            .feature-icon {
+                min-width: 40px;
+                height: 40px;
+                font-size: 1.25rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: var(--spacing-xs);
+            }
+            
+            .stat-number {
+                font-size: 1.5rem;
+            }
+            
+            .stat-label {
+                font-size: 0.75rem;
+            }
+            
+            .brand-header {
+                flex-direction: column;
+                align-items: flex-start;
+                margin-bottom: var(--spacing-lg);
+            }
+            
+            .brand-logo-container {
+                margin-right: 0;
+                margin-bottom: var(--spacing-sm);
+            }
+            
+            .form-options {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--spacing-md);
+            }
+            
+            .register-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .math-element {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+                opacity: 0.15;
+            }
+            
+            .form-footer {
+                margin-top: var(--spacing-lg);
+                padding-top: var(--spacing-md);
+            }
+        }
+        
+        /* Teléfono pequeño */
+        @media (max-width: 480px) {
+            body {
+                padding: var(--spacing-xs);
+            }
+            
+            .login-container {
+                border-radius: var(--radius-md);
+            }
+            
+            .illustration-title {
+                font-size: 1.8rem;
+            }
+            
+            .illustration-text {
+                font-size: 1rem;
+            }
+            
+            .brand-title {
+                font-size: 1.6rem;
+            }
+            
+            .form-title {
+                font-size: 1.4rem;
+            }
+            
+            .form-subtitle {
+                font-size: 0.95rem;
+            }
+            
+            .submit-btn,
+            .register-btn {
+                padding: 0.875rem 1.5rem;
+                font-size: 1rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: var(--spacing-sm);
+            }
+            
+            .math-element {
+                display: none;
+            }
+            
+            .footer-text {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fondo animado -->
+    <div class="bg-animation" id="bgAnimation"></div>
+    
+    <div class="login-wrapper">
+        <div class="login-container">
+            <!-- Lado izquierdo: Ilustración -->
+            <div class="illustration-side">
+                <!-- Elementos matemáticos decorativos -->
+                <div class="math-element" style="top: 10%; left: 5%;">
+                    <i class="fas fa-square-root-alt"></i>
+                </div>
+                <div class="math-element" style="top: 75%; left: 3%;">
+                    <i class="fas fa-plus-circle"></i>
+                </div>
+                <div class="math-element" style="top: 15%; right: 10%;">
+                    <i class="fas fa-infinity"></i>
+                </div>
+                <div class="math-element" style="bottom: 10%; right: 7%;">
+                    <i class="fas fa-divide"></i>
+                </div>
+                <div class="math-element" style="top: 45%; left: 15%;">
+                    <i class="fas fa-equals"></i>
+                </div>
+                
+                <div class="illustration-content">
+                    <h1 class="illustration-title">
+                        Domina las Matemáticas con <span style="color: #ffdd00">MathEduca</span>
+                    </h1>
+                    
+                    <p class="illustration-text">
+                        Plataforma educativa líder que combina inteligencia artificial, gamificación 
+                        y aprendizaje adaptativo para transformar tu experiencia matemática.
+                    </p>
+                    
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h5>IA Personalizada</h5>
+                                <p>Plan de estudio adaptado a tu nivel</p>
+                            </div>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-gamepad"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h5>Aprendizaje Gamificado</h5>
+                                <p>Desafíos, logros y recompensas</p>
+                            </div>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h5>Seguimiento en Tiempo Real</h5>
+                                <p>Métricas detalladas de progreso</p>
+                            </div>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="feature-content">
+                                <h5>Comunidad Global</h5>
+                                <p>Colabora con estudiantes mundialmente</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-container">
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-number">25K+</span>
+                                <span class="stat-label">Estudiantes Activos</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">98%</span>
+                                <span class="stat-label">Tasa de Satisfacción</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">500+</span>
+                                <span class="stat-label">Lecciones Interactivas</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Lado derecho: Formulario -->
+            <div class="login-side">
+                <div class="brand-header">
+                    <div class="brand-logo-container">
+                        <div class="logo-glow"></div>
+                        <div class="brand-logo">
+                            <i class="fas fa-calculator"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="brand-title">MathEduca Pro</div>
+                        <div class="brand-subtitle">Plataforma de aprendizaje matemático avanzado</div>
+                    </div>
+                </div>
+                
+                <div class="form-header">
+                    <h2 class="form-title">Iniciar Sesión</h2>
+                    <p class="form-subtitle">
+                        Accede a tu cuenta para continuar tu viaje matemático. 
+                        ¿Nuevo aquí? <a href="{% url 'authentication:registro' %}">Crea una cuenta</a> en segundos.
+                    </p>
+                </div>
+                
+                <!-- Mensajes de alerta -->
+                {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        <div class="d-flex align-items-center">
+                            {% if message.tags == 'success' %}
+                                <i class="fas fa-check-circle me-3"></i>
+                            {% elif message.tags == 'error' %}
+                                <i class="fas fa-exclamation-triangle me-3"></i>
+                            {% else %}
+                                <i class="fas fa-info-circle me-3"></i>
+                            {% endif %}
+                            <div>
+                                <h5 class="mb-1">
+                                    {% if message.tags == 'success' %}¡Éxito!{% elif message.tags == 'error' %}Error{% else %}Información{% endif %}
+                                </h5>
+                                <span class="d-block">{{ message }}</span>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <!-- Formulario de login -->
+                <form method="post" id="loginForm" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="form-label">Usuario o Correo Electrónico</div>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fas fa-user"></i>
+                        </span>
+                        <input type="text" name="username" class="form-control" id="username" required 
+                               placeholder="ejemplo@matheduca.com" aria-label="Usuario o correo electrónico"
+                               value="{{ request.POST.username|default:'' }}"
+                               oninvalid="this.setCustomValidity('Por favor ingresa tu usuario o email')"
+                               oninput="this.setCustomValidity('')">
+                    </div>
+                    
+                    <div class="form-label">Contraseña</div>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fas fa-lock"></i>
+                        </span>
+                        <input type="password" name="password" class="form-control" id="password" required
+                               placeholder="••••••••" aria-label="Contraseña"
+                               oninvalid="this.setCustomValidity('Por favor ingresa tu contraseña')"
+                               oninput="this.setCustomValidity('')">
+                        <button type="button" class="password-toggle" id="togglePassword" aria-label="Mostrar/ocultar contraseña">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="form-options">
+                        <label class="remember-checkbox">
+                            <input type="checkbox" id="rememberMe" name="remember_me">
+                            <span class="checkmark"></span>
+                            <span>Recordar esta sesión</span>
+                        </label>
+                        <a href="#" class="forgot-password">
+                            <i class="fas fa-key me-1"></i> ¿Contraseña olvidada?
+                        </a>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn" id="submitButton">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Iniciar Sesión
+                    </button>
+                </form>
+                
+                <div class="register-section">
+                    <p class="register-text">¿Eres nuevo en MathEduca?</p>
+                    <a href="{% url 'authentication:registro' %}" class="register-btn">
+                        <i class="fas fa-user-plus"></i>
+                        Crear Cuenta Gratuita
+                    </a>
+                </div>
+                
+                <!-- Footer del formulario -->
+                <div class="form-footer">
+                    <p class="footer-text">
+                        © 2024 MathEduca Pro. Todos los derechos reservados.
+                        <br class="d-md-none">
+                        <span class="d-none d-md-inline"> | </span>
+                        <a href="#" class="text-decoration-none text-muted">Términos de servicio</a> | 
+                        <a href="#" class="text-decoration-none text-muted">Política de privacidad</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    <script>
+        // Inicializar AOS
+        AOS.init({
+            duration: 600,
+            once: true,
+            offset: 100
+        });
+        
+        // Crear fondo animado
+        function createBackground() {
+            const container = document.getElementById('bgAnimation');
+            if (!container) return;
+            
+            // Limpiar partículas existentes
+            container.innerHTML = '';
+            
+            const particleCount = window.innerWidth < 768 ? 15 : 25;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('bg-particle');
+                
+                const size = Math.random() * 100 + 30;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                const startX = Math.random() * 100;
+                particle.style.left = `${startX}%`;
+                
+                const duration = 15 + Math.random() * 20;
+                const delay = Math.random() * 10;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${delay}s`;
+                
+                container.appendChild(particle);
+            }
+        }
+        
+        // Toggle para mostrar/ocultar contraseña
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const icon = this.querySelector('i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+                this.setAttribute('aria-label', 'Ocultar contraseña');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+                this.setAttribute('aria-label', 'Mostrar contraseña');
+            }
+        });
+        
+        // Manejar el envío del formulario
+        document.addEventListener('DOMContentLoaded', function() {
+            // Inicializar fondo animado
+            createBackground();
+            
+            const loginForm = document.getElementById('loginForm');
+            const submitBtn = document.getElementById('submitButton');
+            
+            if (loginForm && submitBtn) {
+                loginForm.addEventListener('submit', function(e) {
+                    // Validación básica
+                    const username = document.getElementById('username').value.trim();
+                    const password = document.getElementById('password').value.trim();
+                    
+                    if (!username || !password) {
+                        // Mostrar error visual pero permitir el envío para que Django maneje la validación
+                        if (!username) {
+                            showFieldError('username', 'El usuario o email es requerido');
+                        }
+                        if (!password) {
+                            showFieldError('password', 'La contraseña es requerida');
+                        }
+                        
+                        // Mostrar alerta
+                        showAlert('Por favor completa todos los campos requeridos', 'error');
+                        e.preventDefault();
+                        return;
+                    }
+                    
+                    // Cambiar estado del botón para mostrar carga
+                    const originalHtml = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Iniciando sesión...';
+                    submitBtn.disabled = true;
+                    
+                    // Si hay un error de red o similar, restaurar el botón después de 10 segundos
+                    setTimeout(() => {
+                        submitBtn.innerHTML = originalHtml;
+                        submitBtn.disabled = false;
+                    }, 10000);
+                    
+                    // El formulario se envía normalmente
+                });
+                
+                // Limpiar errores al escribir
+                document.getElementById('username').addEventListener('input', function() {
+                    clearFieldError('username');
+                });
+                
+                document.getElementById('password').addEventListener('input', function() {
+                    clearFieldError('password');
+                });
+            }
+            
+            function showFieldError(fieldId, message) {
+                const field = document.getElementById(fieldId);
+                const inputGroup = field.closest('.input-group');
+                
+                if (!inputGroup) return;
+                
+                // Limpiar error anterior
+                clearFieldError(fieldId);
+                
+                // Crear elemento de error
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'field-error';
+                errorDiv.innerHTML = `<i class="fas fa-exclamation-circle me-1"></i> ${message}`;
+                
+                // Insertar después del campo
+                inputGroup.appendChild(errorDiv);
+                field.classList.add('is-invalid');
+            }
+            
+            function clearFieldError(fieldId) {
+                const field = document.getElementById(fieldId);
+                if (!field) return;
+                
+                const inputGroup = field.closest('.input-group');
+                if (!inputGroup) return;
+                
+                const existingError = inputGroup.querySelector('.field-error');
+                if (existingError) {
+                    existingError.remove();
+                }
+                field.classList.remove('is-invalid');
+            }
+            
+            function showAlert(message, type) {
+                // Buscar si ya hay una alerta similar
+                const existingAlert = document.querySelector('.alert[data-type="validation"]');
+                if (existingAlert) {
+                    existingAlert.remove();
+                }
+                
+                const alertDiv = document.createElement('div');
+                alertDiv.className = `alert alert-${type === 'error' ? 'danger' : 'success'} alert-dismissible fade show`;
+                alertDiv.setAttribute('data-type', 'validation');
+                alertDiv.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-exclamation-triangle me-3"></i>
+                        <div>
+                            <h5 class="mb-1">${type === 'error' ? 'Error de validación' : 'Atención'}</h5>
+                            <span class="d-block">${message}</span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                
+                // Insertar después del formulario
+                const formHeader = document.querySelector('.form-header');
+                if (formHeader && formHeader.nextElementSibling) {
+                    formHeader.parentNode.insertBefore(alertDiv, formHeader.nextElementSibling);
+                }
+                
+                // Auto cerrar después de 5 segundos
+                setTimeout(() => {
+                    if (alertDiv.parentNode) {
+                        const bsAlert = new bootstrap.Alert(alertDiv);
+                        bsAlert.close();
+                    }
+                }, 5000);
+            }
+        });
+        
+        // Redimensionamiento de ventana
+        let resizeTimeout;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(createBackground, 250);
+        });
+        
+        // Si el formulario ya fue enviado pero hay errores, restaurar el botón
+        window.addEventListener('pageshow', function(event) {
+            // Si la página se carga desde cache (navegación atrás/adelante)
+            if (event.persisted) {
+                const submitBtn = document.getElementById('submitButton');
+                if (submitBtn && submitBtn.disabled) {
+                    submitBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Iniciar Sesión';
+                    submitBtn.disabled = false;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

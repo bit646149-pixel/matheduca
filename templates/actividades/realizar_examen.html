@@ -1,0 +1,797 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Encabezado del examen -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h3 class="mb-1">
+                        <i class="fas fa-file-alt me-2"></i>{{ examen.titulo }}
+                    </h3>
+                    <small class="opacity-75">{{ examen.curso.nombre }}</small>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div id="contadorTiempo" class="fs-4 fw-bold text-warning"></div>
+                    <small class="opacity-75">Tiempo restante</small>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-8">
+                    <p class="mb-3">{{ examen.descripcion|linebreaks }}</p>
+                    
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle me-2"></i>Instrucciones:</h6>
+                        <ul class="mb-0 small">
+                            <li>Responde todas las preguntas antes de que se agote el tiempo</li>
+                            <li>El examen se enviará automáticamente al finalizar el tiempo</li>
+                            <li>No puedes salir del examen una vez iniciado</li>
+                            <li>Este es tu intento #{{ resultado.intento }} de {{ examen.intentos_permitidos }}</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-primary">
+                        <div class="card-body">
+                            <h6 class="border-bottom pb-2">Información del Examen</h6>
+                            <ul class="list-unstyled mb-0">
+                                <li class="mb-2">
+                                    <i class="fas fa-clock me-2 text-primary"></i>
+                                    <strong>Duración:</strong> {{ examen.duracion_minutos }} minutos
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-question-circle me-2 text-primary"></i>
+                                    <strong>Preguntas:</strong> {{ examen.ejercicios.count }}
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-star me-2 text-primary"></i>
+                                    <strong>Puntaje total:</strong> {{ examen.puntaje_maximo }} puntos
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-calendar-alt me-2 text-primary"></i>
+                                    <strong>Fecha límite:</strong> {{ examen.fecha_fin|date:"d/m/Y H:i" }}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Barra de progreso y navegación -->
+    <div class="card shadow mb-4">
+        <div class="card-body py-2">
+            <div class="row align-items-center">
+                <div class="col-md-4">
+                    <div class="d-flex align-items-center">
+                        <div class="progress flex-grow-1 me-3" style="height: 10px;">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                 id="barraProgreso" style="width: 0%"></div>
+                        </div>
+                        <span class="fw-bold" id="porcentajeProgreso">0%</span>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="btn-group" role="group" id="navegacionPreguntas">
+                            <!-- Los botones de navegación se generarán con JavaScript -->
+                        </div>
+                        <div>
+                            <span class="badge bg-primary me-2" id="contadorRespondidas">0/{{ examen.ejercicios.count }}</span>
+                            <button class="btn btn-sm btn-outline-secondary" id="btnMarcarRevisar">
+                                <i class="fas fa-flag me-1"></i> Marcar para revisar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Formulario del examen -->
+    <form method="post" id="formExamen">
+        {% csrf_token %}
+        <input type="hidden" name="resultado_id" value="{{ resultado.id }}">
+        
+        <div id="preguntasContainer">
+            {% for ejercicio in examen.ejercicios.all %}
+            <div class="card shadow mb-4 pregunta-item" id="pregunta{{ forloop.counter }}" data-id="{{ ejercicio.id }}">
+                <div class="card-header bg-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            Pregunta {{ forloop.counter }}
+                            <span class="badge bg-secondary ms-2">{{ ejercicio.puntos }} puntos</span>
+                            <span class="badge bg-info ms-1">{{ ejercicio.get_tipo_display }}</span>
+                        </h5>
+                        <div>
+                            <span class="badge bg-warning d-none" id="marcada{{ forloop.counter }}">
+                                <i class="fas fa-flag me-1"></i> Para revisar
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Enunciado -->
+                    <div class="mb-4">
+                        <p class="fs-5">{{ ejercicio.enunciado|linebreaks }}</p>
+                    </div>
+                    
+                    <!-- Respuesta según tipo -->
+                    <div class="respuesta-container">
+                        {% if ejercicio.tipo == 'opcion_multiple' %}
+                            <div class="opciones-list">
+                                {% if ejercicio.opciones %}
+                                    {% for opcion in ejercicio.get_opciones_list %}
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="radio" 
+                                               name="respuesta_{{ ejercicio.id }}" 
+                                               value="{{ opcion }}" 
+                                               id="opcion{{ ejercicio.id }}_{{ forloop.counter }}"
+                                               onchange="marcarRespondida({{ forloop.counter }})">
+                                        <label class="form-check-label fs-5" for="opcion{{ ejercicio.id }}_{{ forloop.counter }}">
+                                            <span class="badge bg-primary me-3">{{ forloop.counter|stringformat:"c"|upper }}</span>
+                                            {{ opcion }}
+                                        </label>
+                                    </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="alert alert-warning">
+                                        <i class="fas fa-exclamation-triangle me-2"></i>
+                                        Esta pregunta no tiene opciones configuradas.
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                        {% elif ejercicio.tipo == 'texto_libre' %}
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Escribe tu respuesta:</label>
+                                <textarea class="form-control respuesta-texto" 
+                                          name="respuesta_{{ ejercicio.id }}" 
+                                          rows="6" 
+                                          placeholder="Desarrolla tu respuesta aquí..."
+                                          oninput="marcarRespondida({{ forloop.counter }})"></textarea>
+                                <div class="form-text">
+                                    Puedes formatear tu respuesta usando el editor de texto.
+                                </div>
+                            </div>
+                            
+                        {% elif ejercicio.tipo == 'numerico' %}
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Ingresa tu respuesta numérica:</label>
+                                <div class="input-group" style="max-width: 300px;">
+                                    <input type="number" class="form-control" 
+                                           name="respuesta_{{ ejercicio.id }}"
+                                           step="any"
+                                           onchange="marcarRespondida({{ forloop.counter }})">
+                                    <span class="input-group-text">unidades</span>
+                                </div>
+                                <div class="form-text">
+                                    Usa punto para decimales (ej: 3.14)
+                                </div>
+                            </div>
+                            
+                        {% elif ejercicio.tipo == 'verdadero_falso' %}
+                            <div class="mb-3">
+                                <div class="btn-group" role="group">
+                                    <input type="radio" class="btn-check" 
+                                           name="respuesta_{{ ejercicio.id }}" 
+                                           value="Verdadero" 
+                                           id="vf{{ ejercicio.id }}_v"
+                                           onchange="marcarRespondida({{ forloop.counter }})">
+                                    <label class="btn btn-outline-success" for="vf{{ ejercicio.id }}_v">
+                                        <i class="fas fa-check me-2"></i> Verdadero
+                                    </label>
+                                    
+                                    <input type="radio" class="btn-check" 
+                                           name="respuesta_{{ ejercicio.id }}" 
+                                           value="Falso" 
+                                           id="vf{{ ejercicio.id }}_f"
+                                           onchange="marcarRespondida({{ forloop.counter }})">
+                                    <label class="btn btn-outline-danger" for="vf{{ ejercicio.id }}_f">
+                                        <i class="fas fa-times me-2"></i> Falso
+                                    </label>
+                                </div>
+                            </div>
+                            
+                        {% elif ejercicio.tipo == 'seleccion_multiple' %}
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Selecciona todas las opciones correctas:</label>
+                                <div class="opciones-list">
+                                    {% if ejercicio.opciones %}
+                                        {% for opcion in ejercicio.get_opciones_list %}
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" 
+                                                   name="respuesta_{{ ejercicio.id }}_mult" 
+                                                   value="{{ opcion }}" 
+                                                   id="mult{{ ejercicio.id }}_{{ forloop.counter }}"
+                                                   onchange="marcarRespondida({{ forloop.counter }})">
+                                            <label class="form-check-label" for="mult{{ ejercicio.id }}_{{ forloop.counter }}">
+                                                {{ opcion }}
+                                            </label>
+                                        </div>
+                                        {% endfor %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Espacio para cálculos (solo matemáticas) -->
+                    {% if 'matemática' in examen.curso.nombre.lower or 'cálculo' in examen.curso.nombre.lower %}
+                    <div class="mt-4">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-calculator me-2"></i>Espacio para cálculos (opcional):
+                        </label>
+                        <textarea class="form-control" name="calculos_{{ ejercicio.id }}" rows="3"
+                                  placeholder="Si necesitas espacio para hacer cálculos, úsalo aquí..."></textarea>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-light">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            {% if not forloop.first %}
+                            <button type="button" class="btn btn-outline-primary btn-anterior" 
+                                    onclick="mostrarPregunta({{ forloop.counter|add:'-1' }})">
+                                <i class="fas fa-arrow-left me-2"></i> Anterior
+                            </button>
+                            {% endif %}
+                        </div>
+                        <div>
+                            {% if not forloop.last %}
+                            <button type="button" class="btn btn-primary btn-siguiente" 
+                                    onclick="mostrarPregunta({{ forloop.counter|add:'1' }})">
+                                Siguiente <i class="fas fa-arrow-right ms-2"></i>
+                            </button>
+                            {% else %}
+                            <button type="button" class="btn btn-warning" onclick="mostrarResumen()">
+                                <i class="fas fa-list-check me-2"></i> Ver Resumen
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Panel de resumen y envío -->
+        <div class="card shadow mt-4 d-none" id="panelResumen">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-check-circle me-2"></i>Resumen del Examen
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <h5>Revisa tus respuestas:</h5>
+                        <div id="resumenPreguntas" class="row g-2">
+                            <!-- El resumen se generará con JavaScript -->
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-success">
+                            <div class="card-body">
+                                <h6 class="border-bottom pb-2">Estadísticas</h6>
+                                <ul class="list-unstyled mb-0">
+                                    <li class="mb-2">
+                                        <i class="fas fa-question-circle me-2 text-success"></i>
+                                        <strong>Total preguntas:</strong> {{ examen.ejercicios.count }}
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-check-circle me-2 text-success"></i>
+                                        <strong>Respondidas:</strong> <span id="resumenRespondidas">0</span>
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-flag me-2 text-warning"></i>
+                                        <strong>Para revisar:</strong> <span id="resumenRevisar">0</span>
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-clock me-2 text-danger"></i>
+                                        <strong>Sin responder:</strong> <span id="resumenSinResponder">0</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-exclamation-triangle me-2"></i>Antes de enviar:</h6>
+                    <ul class="mb-0">
+                        <li>Revisa que hayas respondido todas las preguntas</li>
+                        <li>Verifica las preguntas marcadas para revisar</li>
+                        <li>Una vez enviado, no podrás modificar tus respuestas</li>
+                        <li>Tu calificación será mostrada inmediatamente después del envío</li>
+                    </ul>
+                </div>
+                
+                <div class="text-center">
+                    <button type="button" class="btn btn-secondary me-3" onclick="volverAExamen()">
+                        <i class="fas fa-arrow-left me-2"></i> Volver al Examen
+                    </button>
+                    <button type="submit" class="btn btn-success btn-lg" id="btnEnviarExamen">
+                        <i class="fas fa-paper-plane me-2"></i> Enviar Examen
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+    
+    <!-- Modal de confirmación de envío -->
+    <div class="modal fade" id="modalConfirmarEnvio" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-paper-plane me-2"></i>Confirmar Envío
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>¿Estás seguro de que quieres enviar tu examen?</p>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Después de enviar no podrás modificar tus respuestas.
+                    </div>
+                    <div class="text-center">
+                        <h5 id="tiempoRestanteConfirmacion"></h5>
+                        <small class="text-muted">Tiempo restante al momento del envío</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        Cancelar
+                    </button>
+                    <button type="button" class="btn btn-success" id="btnConfirmarEnvio">
+                        Sí, enviar examen
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de tiempo agotado -->
+    <div class="modal fade" id="modalTiempoAgotado" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-clock me-2"></i>Tiempo Agotado
+                    </h5>
+                </div>
+                <div class="modal-body text-center">
+                    <i class="fas fa-hourglass-end fa-3x text-danger mb-3"></i>
+                    <h4 class="mb-3">Se ha agotado el tiempo del examen</h4>
+                    <p>Tu examen se enviará automáticamente con las respuestas que hayas proporcionado.</p>
+                    <div class="spinner-border text-primary mt-3" role="status">
+                        <span class="visually-hidden">Enviando examen...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Variables globales
+    const tiempoTotal = {{ examen.duracion_minutos }} * 60; // en segundos
+    let tiempoRestante = tiempoTotal;
+    let tiempoInicio = new Date();
+    let preguntas = document.querySelectorAll('.pregunta-item');
+    let preguntaActual = 1;
+    let respuestas = {};
+    let preguntasMarcadas = new Set();
+    
+    // Inicializar navegación
+    inicializarNavegacion();
+    
+    // Mostrar primera pregunta
+    mostrarPregunta(1);
+    
+    // Inicializar contador de tiempo
+    actualizarContador();
+    const intervaloContador = setInterval(actualizarContador, 1000);
+    
+    // Guardar progreso automáticamente cada 30 segundos
+    setInterval(guardarProgreso, 30000);
+    
+    // Prevenir salida de la página
+    window.addEventListener('beforeunload', function(e) {
+        if (tiempoRestante > 0) {
+            e.preventDefault();
+            e.returnValue = '¿Estás seguro de que quieres salir? Perderás el progreso del examen.';
+        }
+    });
+    
+    // Función para actualizar el contador de tiempo
+    function actualizarContador() {
+        if (tiempoRestante <= 0) {
+            clearInterval(intervaloContador);
+            tiempoAgotado();
+            return;
+        }
+        
+        tiempoRestante--;
+        
+        const horas = Math.floor(tiempoRestante / 3600);
+        const minutos = Math.floor((tiempoRestante % 3600) / 60);
+        const segundos = tiempoRestante % 60;
+        
+        let contadorHTML = '';
+        if (horas > 0) {
+            contadorHTML += `${horas.toString().padStart(2, '0')}:`;
+        }
+        contadorHTML += `${minutos.toString().padStart(2, '0')}:${segundos.toString().padStart(2, '0')}`;
+        
+        document.getElementById('contadorTiempo').textContent = contadorHTML;
+        
+        // Actualizar barra de progreso
+        const porcentaje = ((tiempoTotal - tiempoRestante) / tiempoTotal) * 100;
+        document.getElementById('barraProgreso').style.width = porcentaje + '%';
+        
+        // Cambiar color según tiempo restante
+        if (tiempoRestante < 300) { // Menos de 5 minutos
+            document.getElementById('contadorTiempo').classList.remove('text-warning');
+            document.getElementById('contadorTiempo').classList.add('text-danger');
+            document.getElementById('barraProgreso').classList.remove('bg-primary');
+            document.getElementById('barraProgreso').classList.add('bg-danger');
+        } else if (tiempoRestante < 600) { // Menos de 10 minutos
+            document.getElementById('contadorTiempo').classList.add('text-warning');
+            document.getElementById('barraProgreso').classList.remove('bg-primary');
+            document.getElementById('barraProgreso').classList.add('bg-warning');
+        }
+        
+        // Notificar cuando queden 5 minutos
+        if (tiempoRestante === 300) {
+            mostrarNotificacion('Quedan 5 minutos para terminar el examen');
+        }
+    }
+    
+    // Función cuando se agota el tiempo
+    function tiempoAgotado() {
+        const modal = new bootstrap.Modal(document.getElementById('modalTiempoAgotado'));
+        modal.show();
+        
+        // Enviar automáticamente después de 3 segundos
+        setTimeout(() => {
+            document.getElementById('formExamen').submit();
+        }, 3000);
+    }
+    
+    // Función para inicializar navegación
+    function inicializarNavegacion() {
+        const navegacion = document.getElementById('navegacionPreguntas');
+        let html = '';
+        
+        preguntas.forEach((pregunta, index) => {
+            const numero = index + 1;
+            html += `
+            <button type="button" class="btn btn-outline-secondary btn-navegacion" 
+                    id="btnPregunta${numero}" 
+                    onclick="mostrarPregunta(${numero})">
+                ${numero}
+            </button>
+            `;
+        });
+        
+        navegacion.innerHTML = html;
+    }
+    
+    // Función para mostrar una pregunta específica
+    window.mostrarPregunta = function(numero) {
+        // Ocultar todas las preguntas
+        preguntas.forEach(pregunta => {
+            pregunta.classList.add('d-none');
+        });
+        
+        // Mostrar pregunta seleccionada
+        const pregunta = document.getElementById(`pregunta${numero}`);
+        if (pregunta) {
+            pregunta.classList.remove('d-none');
+            preguntaActual = numero;
+            
+            // Actualizar botones de navegación
+            document.querySelectorAll('.btn-navegacion').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(`btnPregunta${numero}`).classList.add('active');
+            
+            // Desplazar a la pregunta
+            pregunta.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    };
+    
+    // Función para marcar pregunta como respondida
+    window.marcarRespondida = function(numeroPregunta) {
+        const btn = document.getElementById(`btnPregunta${numeroPregunta}`);
+        btn.classList.remove('btn-outline-secondary');
+        btn.classList.add('btn-success');
+        
+        actualizarEstadisticas();
+    };
+    
+    // Función para marcar pregunta para revisar
+    document.getElementById('btnMarcarRevisar').addEventListener('click', function() {
+        const btnPregunta = document.getElementById(`btnPregunta${preguntaActual}`);
+        const badge = document.getElementById(`marcada${preguntaActual}`);
+        
+        if (preguntasMarcadas.has(preguntaActual)) {
+            preguntasMarcadas.delete(preguntaActual);
+            btnPregunta.classList.remove('btn-warning');
+            btnPregunta.classList.add('btn-success');
+            badge.classList.add('d-none');
+        } else {
+            preguntasMarcadas.add(preguntaActual);
+            btnPregunta.classList.remove('btn-success');
+            btnPregunta.classList.add('btn-warning');
+            badge.classList.remove('d-none');
+        }
+        
+        actualizarEstadisticas();
+    });
+    
+    // Función para actualizar estadísticas
+    function actualizarEstadisticas() {
+        const total = preguntas.length;
+        const respondidas = document.querySelectorAll('.btn-navegacion.btn-success').length;
+        const revisar = document.querySelectorAll('.btn-navegacion.btn-warning').length;
+        const sinResponder = total - respondidas;
+        
+        document.getElementById('contadorRespondidas').textContent = `${respondidas}/${total}`;
+        document.getElementById('porcentajeProgreso').textContent = `${Math.round((respondidas / total) * 100)}%`;
+        
+        // Para el resumen
+        document.getElementById('resumenRespondidas').textContent = respondidas;
+        document.getElementById('resumenRevisar').textContent = revisar;
+        document.getElementById('resumenSinResponder').textContent = sinResponder;
+    }
+    
+    // Función para mostrar resumen
+    window.mostrarResumen = function() {
+        actualizarEstadisticas();
+        generarResumen();
+        
+        document.getElementById('preguntasContainer').classList.add('d-none');
+        document.getElementById('panelResumen').classList.remove('d-none');
+        
+        // Desplazar al resumen
+        document.getElementById('panelResumen').scrollIntoView({ behavior: 'smooth' });
+    };
+    
+    // Función para volver al examen
+    window.volverAExamen = function() {
+        document.getElementById('preguntasContainer').classList.remove('d-none');
+        document.getElementById('panelResumen').classList.add('d-none');
+        
+        // Volver a la pregunta actual
+        mostrarPregunta(preguntaActual);
+    };
+    
+    // Función para generar resumen
+    function generarResumen() {
+        const container = document.getElementById('resumenPreguntas');
+        let html = '';
+        
+        preguntas.forEach((pregunta, index) => {
+            const numero = index + 1;
+            const btn = document.getElementById(`btnPregunta${numero}`);
+            const estado = btn.classList.contains('btn-warning') ? 'revisar' : 
+                          btn.classList.contains('btn-success') ? 'respondida' : 'sin-responder';
+            
+            html += `
+            <div class="col-md-4">
+                <div class="card border-${estado === 'respondida' ? 'success' : estado === 'revisar' ? 'warning' : 'danger'}">
+                    <div class="card-body p-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold">Pregunta ${numero}</span>
+                            <span class="badge bg-${estado === 'respondida' ? 'success' : estado === 'revisar' ? 'warning' : 'danger'}">
+                                ${estado === 'respondida' ? '✓' : estado === 'revisar' ? '!' : '?'}
+                            </span>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-primary w-100 mt-2" 
+                                onclick="mostrarPregunta(${numero}); volverAExamen();">
+                            Ver pregunta
+                        </button>
+                    </div>
+                </div>
+            </div>
+            `;
+        });
+        
+        container.innerHTML = html;
+    }
+    
+    // Función para guardar progreso
+    function guardarProgreso() {
+        const formData = new FormData(document.getElementById('formExamen'));
+        const datos = {
+            tiempo_restante: tiempoRestante,
+            respuestas: {},
+            preguntas_marcadas: Array.from(preguntasMarcadas),
+            pregunta_actual: preguntaActual
+        };
+        
+        // Recopilar respuestas
+        preguntas.forEach((pregunta, index) => {
+            const id = pregunta.dataset.id;
+            const inputs = pregunta.querySelectorAll('input, textarea');
+            
+            inputs.forEach(input => {
+                if (input.type === 'radio' && input.checked) {
+                    datos.respuestas[id] = input.value;
+                } else if (input.type === 'checkbox') {
+                    if (!datos.respuestas[id]) datos.respuestas[id] = [];
+                    if (input.checked) datos.respuestas[id].push(input.value);
+                } else if (input.tagName === 'TEXTAREA' || input.type === 'number') {
+                    if (input.value) datos.respuestas[id] = input.value;
+                }
+            });
+        });
+        
+        // Guardar en localStorage
+        localStorage.setItem('examen_progreso_{{ resultado.id }}', JSON.stringify(datos));
+        
+        // Mostrar notificación
+        const notificacion = document.createElement('div');
+        notificacion.className = 'alert alert-info alert-dismissible fade show position-fixed bottom-0 end-0 m-3';
+        notificacion.style.zIndex = '1050';
+        notificacion.innerHTML = `
+            <i class="fas fa-save me-2"></i>Progreso guardado automáticamente
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.body.appendChild(notificacion);
+        
+        setTimeout(() => {
+            if (notificacion.parentNode) {
+                notificacion.parentNode.removeChild(notificacion);
+            }
+        }, 3000);
+    }
+    
+    // Cargar progreso guardado
+    const progresoGuardado = localStorage.getItem('examen_progreso_{{ resultado.id }}');
+    if (progresoGuardado) {
+        const datos = JSON.parse(progresoGuardado);
+        
+        if (confirm('Hay un progreso guardado de este examen. ¿Quieres continuar desde donde quedaste?')) {
+            tiempoRestante = datos.tiempo_restante;
+            preguntasMarcadas = new Set(datos.preguntas_marcadas);
+            preguntaActual = datos.pregunta_actual;
+            
+            // Restaurar respuestas
+            Object.keys(datos.respuestas).forEach(id => {
+                const pregunta = document.querySelector(`.pregunta-item[data-id="${id}"]`);
+                if (pregunta) {
+                    const inputs = pregunta.querySelectorAll('input, textarea');
+                    
+                    inputs.forEach(input => {
+                        if (input.type === 'radio' && input.value === datos.respuestas[id]) {
+                            input.checked = true;
+                            const numero = Array.from(preguntas).indexOf(pregunta) + 1;
+                            marcarRespondida(numero);
+                        } else if (input.type === 'checkbox' && Array.isArray(datos.respuestas[id])) {
+                            if (datos.respuestas[id].includes(input.value)) {
+                                input.checked = true;
+                                const numero = Array.from(preguntas).indexOf(pregunta) + 1;
+                                marcarRespondida(numero);
+                            }
+                        } else if ((input.tagName === 'TEXTAREA' || input.type === 'number') && 
+                                  datos.respuestas[id] !== undefined) {
+                            input.value = datos.respuestas[id];
+                            const numero = Array.from(preguntas).indexOf(pregunta) + 1;
+                            marcarRespondida(numero);
+                        }
+                    });
+                }
+            });
+            
+            // Restaurar preguntas marcadas
+            preguntasMarcadas.forEach(numero => {
+                const btn = document.getElementById(`btnPregunta${numero}`);
+                const badge = document.getElementById(`marcada${numero}`);
+                
+                if (btn && badge) {
+                    btn.classList.remove('btn-success', 'btn-outline-secondary');
+                    btn.classList.add('btn-warning');
+                    badge.classList.remove('d-none');
+                }
+            });
+            
+            // Mostrar pregunta actual
+            mostrarPregunta(preguntaActual);
+        }
+    }
+    
+    // Configurar envío del formulario
+    document.getElementById('formExamen').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const modal = new bootstrap.Modal(document.getElementById('modalConfirmarEnvio'));
+        document.getElementById('tiempoRestanteConfirmacion').textContent = 
+            document.getElementById('contadorTiempo').textContent;
+        modal.show();
+    });
+    
+    document.getElementById('btnConfirmarEnvio').addEventListener('click', function() {
+        // Limpiar progreso guardado
+        localStorage.removeItem('examen_progreso_{{ resultado.id }}');
+        
+        // Enviar formulario
+        document.getElementById('formExamen').submit();
+    });
+    
+    // Función para mostrar notificación
+    function mostrarNotificacion(mensaje) {
+        if (Notification.permission === 'granted') {
+            new Notification('Examen - {{ examen.titulo }}', {
+                body: mensaje,
+                icon: '/static/img/examen-icon.png'
+            });
+        }
+    }
+    
+    // Pedir permiso para notificaciones
+    if (Notification.permission === 'default') {
+        Notification.requestPermission();
+    }
+    
+    // Inicializar estadísticas
+    actualizarEstadisticas();
+});
+</script>
+
+<style>
+.pregunta-item {
+    transition: all 0.3s ease;
+}
+.btn-navegacion {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.btn-navegacion.active {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+}
+.respuesta-texto {
+    font-size: 1.1rem;
+    line-height: 1.6;
+}
+.opciones-list .form-check-label {
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+.opciones-list .form-check-input {
+    transform: scale(1.2);
+    margin-top: 0.3rem;
+}
+.border-success { border-color: #198754 !important; }
+.border-warning { border-color: #ffc107 !important; }
+.border-danger { border-color: #dc3545 !important; }
+.alert {
+    border-left: 4px solid;
+}
+.alert-info {
+    border-left-color: #0dcaf0;
+}
+.alert-warning {
+    border-left-color: #ffc107;
+}
+.modal-backdrop {
+    z-index: 1040;
+}
+.position-fixed {
+    z-index: 1055;
+}
+</style>
+{% endblock %}

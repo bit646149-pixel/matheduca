@@ -1,0 +1,516 @@
+{% extends 'base.html' %}
+<!-- NOTA: Se eliminó {% load crispy_forms_tags %} -->
+
+{% block title %}Crear Nueva Tarea{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-tasks me-2"></i>Crear Nueva Tarea
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="tareaForm">
+                        {% csrf_token %}
+                        
+                        <!-- Mostrar errores generales del formulario -->
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Título y Curso -->
+                        <div class="row mb-3">
+                            <div class="col-md-8">
+                                <div class="form-group">
+                                    <label for="id_titulo" class="form-label">Título:</label>
+                                    {{ form.titulo }}
+                                    {% if form.titulo.errors %}
+                                    <div class="text-danger small">{{ form.titulo.errors }}</div>
+                                    {% endif %}
+                                    {% if form.titulo.help_text %}
+                                    <div class="form-text">{{ form.titulo.help_text }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="id_curso" class="form-label">Curso:</label>
+                                    {{ form.curso }}
+                                    {% if form.curso.errors %}
+                                    <div class="text-danger small">{{ form.curso.errors }}</div>
+                                    {% endif %}
+                                    {% if form.curso.help_text %}
+                                    <div class="form-text">{{ form.curso.help_text }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Descripción -->
+                        <div class="mb-3">
+                            <div class="form-group">
+                                <label for="id_descripcion" class="form-label">Descripción:</label>
+                                {{ form.descripcion }}
+                                {% if form.descripcion.errors %}
+                                <div class="text-danger small">{{ form.descripcion.errors }}</div>
+                                {% endif %}
+                                {% if form.descripcion.help_text %}
+                                <div class="form-text">{{ form.descripcion.help_text }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Fecha límite -->
+                        <div class="mb-4">
+                            <div class="form-group">
+                                <label for="id_fecha_limite" class="form-label">Fecha límite:</label>
+                                {{ form.fecha_limite }}
+                                {% if form.fecha_limite.errors %}
+                                <div class="text-danger small">{{ form.fecha_limite.errors }}</div>
+                                {% endif %}
+                                {% if form.fecha_limite.help_text %}
+                                <div class="form-text">{{ form.fecha_limite.help_text }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Puntaje total informativo -->
+                            <div class="alert alert-info mt-3">
+                                <i class="fas fa-calculator me-2"></i>
+                                <strong>Puntaje total:</strong> 
+                                <span id="puntajeCalculado">0</span> puntos
+                                <small class="d-block text-muted mt-1">
+                                    Se calculará automáticamente al seleccionar los ejercicios
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <!-- Selección de ejercicios -->
+                        <div class="mb-4">
+                            <h5 class="mb-3 border-bottom pb-2">
+                                <i class="fas fa-list-check me-2"></i>Seleccionar Ejercicios
+                                <small class="text-muted float-end" id="contadorEjercicios">0 seleccionados</small>
+                            </h5>
+                            
+                            <div class="form-group">
+                                <label for="id_ejercicios" class="form-label">Ejercicios:</label>
+                                {{ form.ejercicios }}
+                                {% if form.ejercicios.errors %}
+                                <div class="text-danger small">{{ form.ejercicios.errors }}</div>
+                                {% endif %}
+                                {% if form.ejercicios.help_text %}
+                                <div class="form-text">{{ form.ejercicios.help_text }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mt-3">
+                                <small class="text-muted">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Mantén presionada la tecla Ctrl (Cmd en Mac) para seleccionar múltiples ejercicios.
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <!-- Botones de acción -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'core:dashboard_principal' %}" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-times me-1"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save me-1"></i>Crear Tarea
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Panel de ayuda y creación rápida -->
+        <div class="col-lg-4 mt-4 mt-lg-0">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>Acciones Rápidas
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        
+                     
+                    
+                    <!-- Estadísticas rápidas -->
+                    <div class="mt-4">
+                        <h6><i class="fas fa-chart-bar me-2"></i>Disponibles:</h6>
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <div class="border rounded p-2 mb-2">
+                                    <div class="h5 mb-0" id="totalEjercicios">0</div>
+                                    <small class="text-muted">Ejercicios</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="border rounded p-2 mb-2">
+                                    <div class="h5 mb-0" id="promedioDificultad">0.0</div>
+                                    <small class="text-muted">Dificultad promedio</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Consejos -->
+                    <div class="mt-4">
+                        <h6><i class="fas fa-tips me-2"></i>Consejos:</h6>
+                        <ul class="small text-muted">
+                            <li>Selecciona ejercicios adecuados al nivel del curso</li>
+                            <li>Establece una fecha límite realista</li>
+                            <li>Incluye instrucciones claras</li>
+                            <li>Considera el tiempo estimado de realización</li>
+                            <li>Variar tipos de ejercicios mantiene el interés</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para generación con IA - Simplificado -->
+<div class="modal fade" id="modalGenerarIA" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-robot me-2"></i>Generador de Ejercicios IA
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formGenerarIA">
+                    <div class="mb-3">
+                        <label class="form-label">Tema específico:</label>
+                        <input type="text" class="form-control" id="temaGenerar" required
+                               placeholder="Ej: Derivadas, Matrices, Trigonometría...">
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Cantidad:</label>
+                            <select class="form-select" id="cantidadGenerar">
+                                <option value="2">2 ejercicios</option>
+                                <option value="3" selected>3 ejercicios</option>
+                                <option value="5">5 ejercicios</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Tipo:</label>
+                            <select class="form-select" id="tipoGenerar">
+                                <option value="opcion_multiple">Opción Múltiple</option>
+                                <option value="texto_libre">Texto Libre</option>
+                                <option value="desarrollo">Desarrollo</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Instrucciones adicionales:</label>
+                        <textarea class="form-control" id="instruccionesGenerar" rows="2"
+                                  placeholder="Opcional: especifica qué quieres que practiquen..."></textarea>
+                    </div>
+                    
+                    <div class="alert alert-warning small">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Los ejercicios generados se añadirán a la lista disponible.
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cancelar
+                </button>
+                <button type="button" class="btn btn-info" id="btnGenerarIA">
+                    <i class="fas fa-magic me-1"></i>Generar Ejercicios
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Agregar estilos CSS para mejorar la apariencia -->
+<style>
+/* Estilos para los campos del formulario */
+.form-control, .form-select {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #212529;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.form-control:focus, .form-select:focus {
+    color: #212529;
+    background-color: #fff;
+    border-color: #86b7fe;
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.form-label {
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    display: block;
+}
+
+.form-text {
+    font-size: 0.875em;
+    color: #6c757d;
+    margin-top: 0.25rem;
+}
+
+.text-danger {
+    color: #dc3545;
+}
+
+.small {
+    font-size: 0.875em;
+}
+
+/* Estilos específicos para el select múltiple de ejercicios */
+#id_ejercicios {
+    min-height: 200px;
+    border-radius: 0.375rem;
+    border: 1px solid #dee2e6;
+    padding: 0.5rem;
+}
+
+#id_ejercicios option {
+    padding: 0.5rem;
+    border-bottom: 1px solid #f8f9fa;
+    transition: background-color 0.2s;
+}
+
+#id_ejercicios option:hover {
+    background-color: #e9ecef;
+}
+
+#id_ejercicios option:checked {
+    background-color: #198754 !important;
+    color: white !important;
+}
+
+/* Estilos para el textarea */
+textarea.form-control {
+    min-height: 100px;
+}
+
+/* Estilos para alertas */
+.alert {
+    border-radius: 0.375rem;
+    border: 1px solid transparent;
+    padding: 1rem;
+}
+
+.alert-info {
+    background-color: #d1ecf1;
+    border-color: #bee5eb;
+    color: #0c5460;
+}
+
+.alert-warning {
+    background-color: #fff3cd;
+    border-color: #ffeaa7;
+    color: #856404;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    border-color: #f5c6cb;
+    color: #721c24;
+}
+
+/* Espaciado para grupos de formulario */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+/* Mejoras visuales */
+.border-bottom {
+    border-bottom: 2px solid #dee2e6 !important;
+}
+
+.card {
+    border: 1px solid rgba(0,0,0,.125);
+    border-radius: 0.5rem;
+}
+
+.shadow {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Responsividad */
+@media (max-width: 768px) {
+    .float-end {
+        float: none !important;
+        display: block;
+        margin-top: 0.5rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Aplicar clases Bootstrap a todos los campos del formulario
+    const formElements = document.querySelectorAll('input, select, textarea');
+    formElements.forEach(element => {
+        if (!element.classList.contains('form-control') && 
+            !element.classList.contains('form-select') && 
+            !element.classList.contains('form-check-input')) {
+            
+            if (element.tagName === 'SELECT') {
+                element.classList.add('form-select');
+            } else if (element.tagName === 'INPUT' && element.type !== 'checkbox') {
+                element.classList.add('form-control');
+            } else if (element.tagName === 'TEXTAREA') {
+                element.classList.add('form-control');
+            }
+        }
+    });
+    
+    // Configurar fecha mínima para mañana
+    const fechaInput = document.querySelector('#id_fecha_limite');
+    if (fechaInput) {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        
+        // Formato YYYY-MM-DDTHH:MM
+        const minDate = tomorrow.toISOString().slice(0, 16);
+        
+        // Establecer valor por defecto (mañana a las 23:59)
+        tomorrow.setHours(23, 59, 0, 0);
+        const defaultDate = tomorrow.toISOString().slice(0, 16);
+        
+        fechaInput.setAttribute('min', minDate);
+        
+        if (!fechaInput.value) {
+            fechaInput.value = defaultDate;
+        }
+        
+        // Asegurar que sea tipo datetime-local
+        fechaInput.setAttribute('type', 'datetime-local');
+    }
+    
+    // Calcular estadísticas de ejercicios seleccionados
+    const ejerciciosSelect = document.getElementById('id_ejercicios');
+    const puntajeCalculado = document.getElementById('puntajeCalculado');
+    const contadorEjercicios = document.getElementById('contadorEjercicios');
+    const totalEjercicios = document.getElementById('totalEjercicios');
+    const promedioDificultad = document.getElementById('promedioDificultad');
+    
+    function actualizarEstadisticas() {
+        if (!ejerciciosSelect) return;
+        
+        const selectedOptions = Array.from(ejerciciosSelect.selectedOptions);
+        
+        // Actualizar contador
+        contadorEjercicios.textContent = `${selectedOptions.length} seleccionados`;
+        
+        // Calcular puntaje total (1 punto por ejercicio por defecto)
+        puntajeCalculado.textContent = selectedOptions.length;
+        
+        // Actualizar total de ejercicios disponibles
+        if (totalEjercicios) {
+            totalEjercicios.textContent = ejerciciosSelect.options.length;
+        }
+        
+        // Ajustar tamaño del select para mejor visualización
+        ejerciciosSelect.size = Math.min(ejerciciosSelect.options.length, 10);
+        ejerciciosSelect.style.minHeight = '200px';
+    }
+    
+    if (ejerciciosSelect) {
+        ejerciciosSelect.addEventListener('change', actualizarEstadisticas);
+        actualizarEstadisticas(); // Estado inicial
+    }
+    
+    // Modal de generación IA
+    const btnGenerarIA = document.getElementById('btnGenerarIA');
+    if (btnGenerarIA) {
+        btnGenerarIA.addEventListener('click', function() {
+            const tema = document.getElementById('temaGenerar').value;
+            const cantidad = document.getElementById('cantidadGenerar').value;
+            const tipo = document.getElementById('tipoGenerar').value;
+            
+            if (!tema.trim()) {
+                alert('Por favor, ingresa un tema para generar ejercicios');
+                return;
+            }
+            
+             });
+    }
+    
+    // Validación del formulario principal
+    const tareaForm = document.getElementById('tareaForm');
+    if (tareaForm) {
+        tareaForm.addEventListener('submit', function(e) {
+            const titulo = document.getElementById('id_titulo');
+            const ejerciciosSelect = document.getElementById('id_ejercicios');
+            
+            // Validar título
+            if (titulo && !titulo.value.trim()) {
+                e.preventDefault();
+                alert('Por favor, ingresa un título para la tarea');
+                titulo.focus();
+                return;
+            }
+            
+            // Validar ejercicios seleccionados
+            if (ejerciciosSelect) {
+                const selectedEjercicios = ejerciciosSelect.selectedOptions.length;
+                if (selectedEjercicios === 0) {
+                    e.preventDefault();
+                    alert('Debes seleccionar al menos un ejercicio para la tarea');
+                    ejerciciosSelect.focus();
+                    return;
+                }
+            }
+            
+            // Validar fecha límite
+            const fechaLimite = document.getElementById('id_fecha_limite');
+            if (fechaLimite && fechaLimite.value) {
+                const selectedDate = new Date(fechaLimite.value);
+                const now = new Date();
+                
+                if (selectedDate < now) {
+                    e.preventDefault();
+                    alert('La fecha límite no puede ser en el pasado');
+                    fechaLimite.focus();
+                    return;
+                }
+            }
+            
+            // Si todo está bien, mostrar mensaje de confirmación
+            alert('Tarea creada exitosamente. Redirigiendo...');
+        });
+    }
+    
+    // Inicializar tooltips de Bootstrap si están disponibles
+    if (typeof bootstrap !== 'undefined') {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    }
+});
+</script>
+{% endblock %}

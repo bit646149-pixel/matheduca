@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'cursos:lista_cursos' %}">Cursos</a></li>
+                    <li class="breadcrumb-item active">{{ curso.nombre }}</li>
+                </ol>
+            </nav>
+            <h1 class="h3 mb-0">{{ curso.nombre }}</h1>
+            <small class="text-muted">{{ curso.codigo }} | {{ curso.get_nivel_display }}</small>
+        </div>
+        
+        <div class="btn-group">
+            {% if user.tipo_usuario == 'profesor' and curso.profesor == user %}
+            <a href="{% url 'cursos:editar_curso' curso.id %}" class="btn btn-outline-primary">
+                <i class="fas fa-edit me-2"></i>Editar
+            </a>
+            <a href="{% url 'cursos:gestionar_inscripciones' curso.id %}" class="btn btn-outline-success">
+                <i class="fas fa-user-plus me-2"></i>Registrar Alumnos
+            </a>
+            <a href="{% url 'cursos:agregar_competencias_curso' curso.id %}" class="btn btn-outline-info">
+                <i class="fas fa-tasks me-2"></i>Competencias
+            </a>
+            <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalEliminarCurso">
+                <i class="fas fa-trash me-2"></i>Eliminar
+            </button>
+            {% endif %}
+            
+            {% if user.tipo_usuario == 'alumno' %}
+                {% if inscrito %}
+                <form method="post" action="{% url 'cursos:desinscribirse_curso' curso.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger" 
+                            onclick="return confirm('¿Estás seguro de que deseas desinscribirte de este curso?')">
+                        <i class="fas fa-sign-out-alt me-2"></i>Desinscribirse
+                    </button>
+                </form>
+                {% elif puede_inscribirse %}
+                <form method="post" action="{% url 'cursos:inscribirse_curso' curso.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-user-plus me-2"></i>Inscribirse al Curso
+                    </button>
+                </form>
+                {% endif %}
+            <a href="#" class="btn btn-outline-primary">
+                <i class="fas fa-tasks me-2"></i>Ver Actividades
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Columna izquierda - Información principal -->
+        <div class="col-lg-8">
+            <!-- Descripción del curso -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Descripción del Curso
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if curso.descripcion %}
+                    <p class="mb-0">{{ curso.descripcion|linebreaks }}</p>
+                    {% else %}
+                    <p class="text-muted mb-0 fst-italic">No hay descripción disponible</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Estadísticas -->
+            <div class="row mb-4">
+                <div class="col-md-3 col-6">
+                    <div class="card border-0 shadow-sm text-center">
+                        <div class="card-body">
+                            <div class="h3 text-primary mb-1">{{ num_alumnos }}</div>
+                            <small class="text-muted">Alumnos</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="card border-0 shadow-sm text-center">
+                        <div class="card-body">
+                            <div class="h3 text-success mb-1">{{ curso.activo|yesno:"Activo,Inactivo" }}</div>
+                            <small class="text-muted">Estado</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="card border-0 shadow-sm text-center">
+                        <div class="card-body">
+                            <div class="h3 text-warning mb-1">{{ curso.periodo|default:"-" }}</div>
+                            <small class="text-muted">Periodo</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="card border-0 shadow-sm text-center">
+                        <div class="card-body">
+                            <div class="h3 text-info mb-1">{{ curso.nivel_dificultad|default:"-" }}</div>
+                            <small class="text-muted">Dificultad</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Competencias -->
+            {% if competencias %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-bullseye me-2"></i>Competencias a Desarrollar
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for curso_competencia in competencias %}
+                        <div class="col-md-6 mb-3">
+                            <div class="border rounded p-3 h-100">
+                                <h6 class="text-primary mb-2">
+                                    <i class="fas fa-star me-2"></i>{{ curso_competencia.competencia.nombre }}
+                                </h6>
+                                {% if curso_competencia.competencia.descripcion %}
+                                <p class="small text-muted mb-0">{{ curso_competencia.competencia.descripcion|truncatechars:100 }}</p>
+                                {% endif %}
+                                {% if curso_competencia.peso %}
+                                <div class="mt-2">
+                                    <small class="text-muted">Peso: {{ curso_competencia.peso }}/5</small>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Columna derecha - Información del profesor y acciones -->
+        <div class="col-lg-4">
+            <!-- Información del profesor -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-chalkboard-teacher me-2"></i>Profesor
+                    </h6>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <div class="avatar-circle mx-auto mb-2" style="width: 80px; height: 80px;">
+                            <span class="initials display-4">
+                                {{ curso.profesor.first_name|first|default:"P" }}{{ curso.profesor.last_name|first|default:"R" }}
+                            </span>
+                        </div>
+                        <h5 class="mb-1">{{ curso.profesor.get_full_name|default:curso.profesor.username }}</h5>
+                        <p class="text-muted small mb-0">Profesor del curso</p>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button class="btn btn-outline-primary" onclick="alert('Funcionalidad en desarrollo')">
+                            <i class="fas fa-envelope me-2"></i>Contactar Profesor
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Información del curso -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-calendar-alt me-2"></i>Información del Curso
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="fas fa-calendar me-2 text-primary"></i>
+                            <strong>Fecha creación:</strong><br>
+                            <span class="text-muted">{{ curso.fecha_creacion|date:"d/m/Y" }}</span>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-clock me-2 text-primary"></i>
+                            <strong>Última actualización:</strong><br>
+                            <span class="text-muted">{{ curso.fecha_actualizacion|date:"d/m/Y" }}</span>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-layer-group me-2 text-primary"></i>
+                            <strong>Nivel:</strong><br>
+                            <span class="text-muted">{{ curso.get_nivel_display }}</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-chart-line me-2 text-primary"></i>
+                            <strong>Dificultad:</strong><br>
+                            <span class="text-muted">{{ curso.nivel_dificultad|default:"No especificado" }}</span>
+                        </li>
+                        {% if curso.max_alumnos %}
+                        <li class="mt-2">
+                            <i class="fas fa-users me-2 text-primary"></i>
+                            <strong>Capacidad máxima:</strong><br>
+                            <span class="text-muted">{{ curso.max_alumnos }} alumnos</span>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para eliminar curso -->
+{% if es_profesor %}
+<div class="modal fade" id="modalEliminarCurso" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Eliminar Curso
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>¿Estás seguro de que deseas eliminar el curso <strong>"{{ curso.nombre }}"</strong>?</p>
+                <p class="text-danger">
+                    <i class="fas fa-warning me-2"></i>
+                    Esta acción eliminará permanentemente el curso y todas las inscripciones asociadas.
+                </p>
+                <div class="alert alert-warning">
+                    <strong>{{ num_alumnos }}</strong> alumnos están inscritos en este curso.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cancelar
+                </button>
+                <form method="post" action="{% url 'cursos:eliminar_curso' curso.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash me-2"></i>Sí, Eliminar Curso
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<style>
+.avatar-circle {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+}
+
+.initials {
+    line-height: 1;
+}
+
+.card {
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.btn-group {
+    flex-wrap: wrap;
+    gap: 5px;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-dismiss alerts after 5 seconds
+    setTimeout(function() {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(function(alert) {
+            const bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        });
+    }, 5000);
+});
+</script>
+{% endblock %}

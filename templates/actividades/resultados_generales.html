@@ -1,0 +1,373 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mis Resultados - MathEduca{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Encabezdo -->
+    <div class="row mb-4">
+        <div class="col">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:dashboard_principal' %}">Dashboard</a></li>
+                       <li class="breadcrumb-item active">Resultados</li>
+                </ol>
+            </nav>
+            <h1 class="display-5 mb-2">
+                <i class="fas fa-chart-line me-3 text-primary"></i>
+                Mis Resultados
+            </h1>
+            <p class="lead text-muted">Resumen de tu rendimiento en exámenes y ejercicios</p>
+        </div>
+    </div>
+
+    <!-- Tarjetas de estadísticas generales -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50 mb-2">Exámenes Realizados</h6>
+                            <h2 class="mb-0">{{ total_examenes }}</h2>
+                        </div>
+                        <i class="fas fa-file-alt fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50 mb-2">Promedio General</h6>
+                            <h2 class="mb-0">{{ promedio_calificacion|floatformat:1 }}</h2>
+                            <small>/ 20</small>
+                        </div>
+                        <i class="fas fa-star fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50 mb-2">Ejercicios Resueltos</h6>
+                            <h2 class="mb-0">{{ total_ejercicios }}</h2>
+                        </div>
+                        <i class="fas fa-pencil-alt fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50 mb-2">Precisión</h6>
+                            <h2 class="mb-0">{{ porcentaje_acierto|floatformat:1 }}%</h2>
+                        </div>
+                        <i class="fas fa-bullseye fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfico de rendimiento -->
+    <div class="row mb-4">
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie me-2 text-primary"></i>
+                        Distribución de Calificaciones
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Excelente (18-20)</span>
+                            <span>{{ excelentes }}</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-success" role="progressbar" 
+                                 style="width: {% widthratio excelentes total_examenes 100 %}%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Muy Bueno (15-17)</span>
+                            <span>{{ muy_buenos }}</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-info" role="progressbar" 
+                                 style="width: {% widthratio muy_buenos total_examenes 100 %}%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Bueno (12-14)</span>
+                            <span>{{ buenos }}</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-primary" role="progressbar" 
+                                 style="width: {% widthratio buenos total_examenes 100 %}%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Suficiente (11)</span>
+                            <span>{{ suficientes }}</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-warning" role="progressbar" 
+                                 style="width: {% widthratio suficientes total_examenes 100 %}%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Insuficiente (0-10)</span>
+                            <span>{{ insuficientes }}</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-danger" role="progressbar" 
+                                 style="width: {% widthratio insuficientes total_examenes 100 %}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2 text-primary"></i>
+                        Resumen de Rendimiento
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="border rounded p-3">
+                                <h4 class="text-success mb-2">{{ aprobados }}</h4>
+                                <small class="text-muted">Exámenes Aprobados</small>
+                                <div class="mt-2">
+                                    <span class="badge bg-success">✅</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="border rounded p-3">
+                                <h4 class="text-danger mb-2">{{ reprobados }}</h4>
+                                <small class="text-muted">Exámenes Reprobados</small>
+                                <div class="mt-2">
+                                    <span class="badge bg-danger">❌</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="border rounded p-3">
+                                <h4 class="text-primary mb-2">{{ mejor_calificacion|floatformat:1 }}</h4>
+                                <small class="text-muted">Mejor Calificación</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="border rounded p-3">
+                                <h4 class="text-warning mb-2">{{ peor_calificacion|floatformat:1 }}</h4>
+                                <small class="text-muted">Peor Calificación</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de exámenes realizados -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">
+                <i class="fas fa-file-alt me-2 text-primary"></i>
+                Historial de Exámenes
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if resultados_examenes %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Examen</th>
+                                <th>Curso</th>
+                                <th>Fecha Inicio</th>
+                                <th>Fecha Fin</th>
+                                <th>Calificación</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for resultado in resultados_examenes %}
+                            <tr>
+                                <td>
+                                    <strong>{{ resultado.examen.titulo }}</strong>
+                                    <br>
+                                    <small class="text-muted">Intento {{ resultado.intento }}</small>
+                                </td>
+                                <td>{{ resultado.examen.curso.nombre }}</td>
+                                <td>{{ resultado.fecha_inicio|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    {% if resultado.fecha_fin %}
+                                        {{ resultado.fecha_fin|date:"d/m/Y H:i" }}
+                                    {% else %}
+                                        <span class="text-muted">No finalizado</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if resultado.calificacion %}
+                                        <span class="badge {% if resultado.calificacion >= 11 %}bg-success{% else %}bg-danger{% endif %} fs-6">
+                                            {{ resultado.calificacion|floatformat:1 }}/20
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Pendiente</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if resultado.completado %}
+                                        <span class="badge bg-success">Completado</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">En progreso</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" 
+                                            onclick="verDetalle({{ resultado.id }})">
+                                        <i class="fas fa-eye"></i> Detalle
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                    <p class="text-muted mb-0">No has realizado ningún examen aún</p>
+                    <a href="{% url 'actividades:lista_examenes' %}" class="btn btn-primary mt-3">
+                        <i class="fas fa-play me-2"></i>Realizar Examen
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Lista de ejercicios recientes -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">
+                <i class="fas fa-pencil-alt me-2 text-primary"></i>
+                Ejercicios Recientes
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if respuestas %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Ejercicio</th>
+                                <th>Fecha</th>
+                                <th>Resultado</th>
+                                <th>Puntos</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for respuesta in respuestas %}
+                            <tr>
+                                <td>{{ respuesta.ejercicio.enunciado|truncatechars:100 }}</td>
+                                <td>{{ respuesta.fecha_respuesta|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    {% if respuesta.es_correcta %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i>Correcta
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-times me-1"></i>Incorrecta
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ respuesta.puntos_obtenidos|floatformat:0 }}/{{ respuesta.ejercicio.puntos }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-pencil-alt fa-3x text-muted mb-3"></i>
+                    <p class="text-muted mb-0">No has resuelto ejercicios aún</p>
+                    <a href="{% url 'actividades:lista_ejercicios' %}" class="btn btn-primary mt-3">
+                        <i class="fas fa-play me-2"></i>Resolver Ejercicios
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.text-white-50 {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.opacity-50 {
+    opacity: 0.5;
+}
+
+.card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+.progress {
+    border-radius: 10px;
+    background-color: #e9ecef;
+}
+
+.progress-bar {
+    border-radius: 10px;
+    transition: width 0.6s ease;
+}
+
+.badge.fs-6 {
+    font-size: 1rem;
+    padding: 8px 12px;
+}
+</style>
+
+<script>
+function verDetalle(resultadoId) {
+    alert(`Detalles del examen ID: ${resultadoId}\n\nPróximamente: vista detallada de resultados.`);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Inicializar tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+{% endblock %}

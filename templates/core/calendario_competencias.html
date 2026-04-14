@@ -1,0 +1,512 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Calendario de Competencias - MathEduca{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Encabezdo -->
+    <div class="row mb-4">
+        <div class="col">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:dashboard_principal' %}">Dashboard</a></li>
+                     
+                    <li class="breadcrumb-item active">Calendario</li>
+                </ol>
+            </nav>
+            <h1 class="display-5 mb-2">
+                <i class="fas fa-calendar-alt me-3 text-primary"></i>
+                Calendario de Competencias
+            </h1>
+            <p class="lead text-muted">
+                Visualiza todas las actividades, tareas y exámenes relacionados con tus competencias
+            </p>
+        </div>
+    </div>
+
+    <!-- Filtros y controles -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-outline-primary active" id="btnMes">
+                    <i class="fas fa-calendar-week me-1"></i> Mes
+                </button>
+                <button type="button" class="btn btn-outline-primary" id="btnSemana">
+                    <i class="fas fa-calendar-day me-1"></i> Semana
+                </button>
+                <button type="button" class="btn btn-outline-primary" id="btnDia">
+                    <i class="fas fa-calendar-alt me-1"></i> Día
+                </button>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="input-group">
+                <input type="text" class="form-control" id="fechaSelector" placeholder="Seleccionar fecha">
+                <button class="btn btn-outline-secondary" type="button" id="btnHoy">
+                    <i class="fas fa-calendar-day me-1"></i> Hoy
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vista de calendario -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-gradient-primary text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-calendar-alt me-2"></i>
+                            <span id="mesActual">{{ ahora|date:"F Y" }}</span>
+                        </h5>
+                        <div>
+                            <button class="btn btn-sm btn-light" id="prevMonth">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button class="btn btn-sm btn-light" id="nextMonth">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Calendario en tabla -->
+                    <div class="table-responsive">
+                        <table class="table table-bordered calendario-table" id="calendarioTable">
+                            <thead>
+                                <tr class="text-center bg-light">
+                                    <th class="p-3">Domingo</th>
+                                    <th class="p-3">Lunes</th>
+                                    <th class="p-3">Martes</th>
+                                    <th class="p-3">Miércoles</th>
+                                    <th class="p-3">Jueves</th>
+                                    <th class="p-3">Viernes</th>
+                                    <th class="p-3">Sábado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="calendarioBody">
+                                <!-- El calendario se generará con JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lista de eventos próximos -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock me-2 text-primary"></i>
+                        Próximos Eventos
+                    </h5>
+                </div>
+                <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                    {% if eventos %}
+                        <div class="list-group list-group-flush">
+                            {% for evento in eventos %}
+                                <div class="list-group-item border-start border-3" 
+                                     style="border-left-color: {{ evento.color }} !important;">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="mb-1">
+                                                <i class="fas {{ evento.icono|default:'fa-calendar-check' }} me-2" 
+                                                   style="color: {{ evento.color }}"></i>
+                                                {{ evento.titulo }}
+                                            </h6>
+                                            <small class="text-muted">
+                                                <i class="fas fa-calendar-alt me-1"></i>
+                                                {{ evento.fecha|date:"d/m/Y H:i" }}
+                                            </small>
+                                            {% if evento.competencia %}
+                                                <br>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-bullseye me-1"></i>
+                                                    {{ evento.competencia }}
+                                                </small>
+                                            {% endif %}
+                                        </div>
+                                        <span class="badge" style="background-color: {{ evento.color }};">
+                                            {{ evento.tipo|title }}
+                                        </span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                            <p class="text-muted mb-0">No hay eventos próximos</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Leyenda -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2 text-primary"></i>
+                        Leyenda
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="color-box me-2" style="background-color: #FFC107;"></div>
+                        <span>Tareas pendientes</span>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="color-box me-2" style="background-color: #0D6EFD;"></div>
+                        <span>Exámenes programados</span>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="color-box me-2" style="background-color: #DC3545;"></div>
+                        <span>Fechas límite</span>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="color-box me-2" style="background-color: #198754;"></div>
+                        <span>Actividades completadas</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <div class="color-box me-2" style="background-color: #6F42C1;"></div>
+                        <span>Competencias alcanzadas</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para ver detalles del evento -->
+    <div class="modal fade" id="eventoModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="eventoModalTitle">
+                        <i class="fas fa-calendar-check me-2"></i>
+                        Detalles del Evento
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="eventoModalBody">
+                    <!-- Contenido dinámico -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-primary" id="btnIrEvento">
+                        <i class="fas fa-external-link-alt me-1"></i>Ir al evento
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.calendario-table {
+    font-size: 14px;
+}
+
+.calendario-table td {
+    vertical-align: top;
+    height: 100px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.calendario-table td:hover {
+    background-color: rgba(102, 126, 234, 0.05);
+    transform: scale(1.01);
+}
+
+.calendario-table .dia-actual {
+    background-color: rgba(13, 110, 253, 0.1);
+    border: 2px solid #0D6EFD;
+}
+
+.calendario-table .dia-otro-mes {
+    background-color: #f8f9fa;
+    color: #adb5bd;
+}
+
+.calendario-table .numero-dia {
+    font-weight: bold;
+    font-size: 18px;
+    margin-bottom: 5px;
+    display: inline-block;
+    width: 30px;
+    height: 30px;
+    line-height: 30px;
+    text-align: center;
+    border-radius: 50%;
+}
+
+.calendario-table .dia-actual .numero-dia {
+    background-color: #0D6EFD;
+    color: white;
+}
+
+.eventos-dia {
+    margin-top: 5px;
+}
+
+.evento-item {
+    font-size: 11px;
+    padding: 2px 4px;
+    margin-bottom: 2px;
+    border-radius: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.evento-item:hover {
+    transform: translateX(2px);
+    opacity: 0.9;
+}
+
+.color-box {
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.evento-tarea {
+    border-left: 3px solid #FFC107;
+}
+
+.evento-examen {
+    border-left: 3px solid #0D6EFD;
+}
+
+.evento-limite {
+    border-left: 3px solid #DC3545;
+}
+
+.list-group-item {
+    transition: all 0.3s ease;
+}
+
+.list-group-item:hover {
+    transform: translateX(5px);
+    background-color: #f8f9fa;
+}
+</style>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        let fechaActual = new Date();
+        // CORREGIDO: usar comillas alrededor del array vacío
+        let eventosData = {{ eventos|default:'[]'|safe }};
+        
+        // Función para generar el calendario
+        function generarCalendario(fecha) {
+            const año = fecha.getFullYear();
+            const mes = fecha.getMonth();
+            
+            const primerDia = new Date(año, mes, 1);
+            const ultimoDia = new Date(año, mes + 1, 0);
+            
+            const diaInicio = primerDia.getDay(); // 0 = Domingo
+            const totalDias = ultimoDia.getDate();
+            
+            // Actualizar título del mes
+            const nombresMeses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 
+                                  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+            document.getElementById('mesActual').textContent = `${nombresMeses[mes]} ${año}`;
+            
+            // Generar tabla
+            let html = '';
+            let diaActual = 1;
+            let fechaHoy = new Date();
+            let hoy = fechaHoy.getDate();
+            let mesHoy = fechaHoy.getMonth();
+            let añoHoy = fechaHoy.getFullYear();
+            
+            for (let i = 0; i < 6; i++) {
+                html += '<tr>';
+                for (let j = 0; j < 7; j++) {
+                    if (i === 0 && j < diaInicio) {
+                        html += '<td class="dia-otro-mes"><td>';
+                    } else if (diaActual > totalDias) {
+                        html += '<td class="dia-otro-mes"><td>';
+                    } else {
+                        const esHoy = (diaActual === hoy && mes === mesHoy && año === añoHoy);
+                        const claseHoy = esHoy ? 'dia-actual' : '';
+                        
+                        // Filtrar eventos para este día
+                        const eventosDia = eventosData.filter(evento => {
+                            if (!evento.fecha) return false;
+                            const fechaEventoData = new Date(evento.fecha);
+                            return fechaEventoData.getDate() === diaActual &&
+                                   fechaEventoData.getMonth() === mes &&
+                                   fechaEventoData.getFullYear() === año;
+                        });
+                        
+                        // Generar HTML de eventos
+                        let eventosHtml = '<div class="eventos-dia">';
+                        eventosDia.slice(0, 3).forEach(evento => {
+                            eventosHtml += `<div class="evento-item" style="background-color: ${evento.color || '#6C757D'}20; border-left: 3px solid ${evento.color || '#6C757D'}" 
+                                                  onclick="verEvento('${evento.titulo || 'Evento'}', '${evento.fecha || ''}', '${evento.tipo || 'evento'}', '${evento.color || '#6C757D'}')">
+                                                <i class="fas ${evento.icono || 'fa-calendar-check'} me-1" style="font-size: 8px;"></i>
+                                                ${(evento.titulo || 'Evento').substring(0, 30)}
+                                            </div>`;
+                        });
+                        if (eventosDia.length > 3) {
+                            eventosHtml += `<small class="text-muted">+${eventosDia.length - 3} más</small>`;
+                        }
+                        eventosHtml += '</div>';
+                        
+                        html += `<td class="${claseHoy}" onclick="seleccionarDia(${año}, ${mes}, ${diaActual})">
+                                    <div class="numero-dia">${diaActual}</div>
+                                    ${eventosHtml}
+                                </td>`;
+                        diaActual++;
+                    }
+                }
+                html += '</tr>';
+                if (diaActual > totalDias) break;
+            }
+            
+            document.getElementById('calendarioBody').innerHTML = html;
+        }
+        
+        // Verificar si hay elementos antes de agregar eventos
+        const prevBtn = document.getElementById('prevMonth');
+        const nextBtn = document.getElementById('nextMonth');
+        const hoyBtn = document.getElementById('btnHoy');
+        const btnMes = document.getElementById('btnMes');
+        const btnSemana = document.getElementById('btnSemana');
+        const btnDia = document.getElementById('btnDia');
+        
+        if (prevBtn) {
+            prevBtn.addEventListener('click', function() {
+                fechaActual.setMonth(fechaActual.getMonth() - 1);
+                generarCalendario(fechaActual);
+            });
+        }
+        
+        if (nextBtn) {
+            nextBtn.addEventListener('click', function() {
+                fechaActual.setMonth(fechaActual.getMonth() + 1);
+                generarCalendario(fechaActual);
+            });
+        }
+        
+        if (hoyBtn) {
+            hoyBtn.addEventListener('click', function() {
+                fechaActual = new Date();
+                generarCalendario(fechaActual);
+            });
+        }
+        
+        if (btnMes) {
+            btnMes.addEventListener('click', function() {
+                btnMes.classList.add('active');
+                if (btnSemana) btnSemana.classList.remove('active');
+                if (btnDia) btnDia.classList.remove('active');
+                generarCalendario(fechaActual);
+            });
+        }
+        
+        if (btnSemana) {
+            btnSemana.addEventListener('click', function() {
+                btnSemana.classList.add('active');
+                if (btnMes) btnMes.classList.remove('active');
+                if (btnDia) btnDia.classList.remove('active');
+                alert('Vista semanal en desarrollo');
+            });
+        }
+        
+        if (btnDia) {
+            btnDia.addEventListener('click', function() {
+                btnDia.classList.add('active');
+                if (btnMes) btnMes.classList.remove('active');
+                if (btnSemana) btnSemana.classList.remove('active');
+                alert('Vista diaria en desarrollo');
+            });
+        }
+        
+        // Generar calendario inicial
+        generarCalendario(fechaActual);
+    });
+    
+    // Funciones globales
+    function seleccionarDia(año, mes, dia) {
+        const fechaSeleccionada = new Date(año, mes, dia);
+        const opciones = { year: 'numeric', month: 'long', day: 'numeric' };
+        alert(`Fecha seleccionada: ${fechaSeleccionada.toLocaleDateString('es-ES', opciones)}\n\nPróximamente: Lista de actividades para este día.`);
+    }
+    
+    function verEvento(titulo, fecha, tipo, color) {
+        const modalElement = document.getElementById('eventoModal');
+        if (!modalElement) return;
+        
+        const modal = new bootstrap.Modal(modalElement);
+        const fechaObj = new Date(fecha);
+        const opciones = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+        
+        let icono = '';
+        let colorTexto = '';
+        
+        switch(tipo) {
+            case 'tarea':
+                icono = 'fa-tasks';
+                colorTexto = '#FFC107';
+                break;
+            case 'examen':
+                icono = 'fa-file-alt';
+                colorTexto = '#0D6EFD';
+                break;
+            case 'revision':
+                icono = 'fa-clock';
+                colorTexto = '#DC3545';
+                break;
+            default:
+                icono = 'fa-calendar-check';
+                colorTexto = '#6F42C1';
+        }
+        
+        const modalTitle = document.getElementById('eventoModalTitle');
+        const modalBody = document.getElementById('eventoModalBody');
+        const btnIrEvento = document.getElementById('btnIrEvento');
+        
+        if (modalTitle) {
+            modalTitle.innerHTML = `<i class="fas ${icono} me-2" style="color: ${colorTexto}"></i>${titulo || 'Evento'}`;
+        }
+        
+        if (modalBody) {
+            modalBody.innerHTML = `
+                <div class="mb-3">
+                    <strong><i class="fas fa-calendar-alt me-2"></i>Fecha:</strong><br>
+                    ${fecha ? fechaObj.toLocaleDateString('es-ES', opciones) : 'No especificada'}
+                </div>
+                <div class="mb-3">
+                    <strong><i class="fas fa-tag me-2"></i>Tipo:</strong><br>
+                    <span class="badge" style="background-color: ${color || '#6C757D'}">${(tipo || 'EVENTO').toUpperCase()}</span>
+                </div>
+                <div class="mb-3">
+                    <strong><i class="fas fa-info-circle me-2"></i>Descripción:</strong><br>
+                    <p class="text-muted">Detalles adicionales disponibles próximamente.</p>
+                </div>
+            `;
+        }
+        
+        if (btnIrEvento) {
+            btnIrEvento.onclick = function() {
+                alert(`Redirigiendo a: ${titulo}`);
+                modal.hide();
+            };
+        }
+        
+        modal.show();
+    }
+    </script>
+
+{% endblock %}

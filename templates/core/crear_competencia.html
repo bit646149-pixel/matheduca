@@ -1,0 +1,267 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Crear Competencia - MathEduca{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:dashboard_principal' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'core:lista_competencias' %}">Mis Competencias</a></li>
+                    <li class="breadcrumb-item active">Crear Competencia</li>
+                </ol>
+            </nav>
+
+            <!-- Encabezado -->
+            <div class="text-center mb-4">
+                <h1 class="display-5 fw-bold text-primary">
+                    <i class="fas fa-plus-circle me-3"></i>Crear Nueva Competencia
+                </h1>
+                <p class="lead text-muted">
+                    Define una competencia para tus cursos
+                </p>
+            </div>
+
+            <!-- Formulario -->
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0">
+                        <i class="fas fa-bullseye me-2"></i>Información de la Competencia
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Por favor corrige los siguientes errores:</strong>
+                        <ul class="mb-0 mt-2">
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                    <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                            {% for error in form.non_field_errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Código -->
+                        <div class="mb-3">
+                            <label for="{{ form.codigo.id_for_label }}" class="form-label fw-bold">
+                                <i class="fas fa-barcode me-1 text-primary"></i>Código *
+                            </label>
+                            {{ form.codigo }}
+                            {% if form.codigo.errors %}
+                            <div class="invalid-feedback d-block">{{ form.codigo.errors|join:", " }}</div>
+                            {% endif %}
+                            <div class="form-text">Código único para identificar la competencia (Ej: COMP-MAT-001)</div>
+                        </div>
+
+                        <!-- Nombre -->
+                        <div class="mb-3">
+                            <label for="{{ form.nombre.id_for_label }}" class="form-label fw-bold">
+                                <i class="fas fa-tag me-1 text-primary"></i>Nombre *
+                            </label>
+                            {{ form.nombre }}
+                            {% if form.nombre.errors %}
+                            <div class="invalid-feedback d-block">{{ form.nombre.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Descripción -->
+                        <div class="mb-3">
+                            <label for="{{ form.descripcion.id_for_label }}" class="form-label fw-bold">
+                                <i class="fas fa-align-left me-1 text-primary"></i>Descripción *
+                            </label>
+                            {{ form.descripcion }}
+                            {% if form.descripcion.errors %}
+                            <div class="invalid-feedback d-block">{{ form.descripcion.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <!-- Nivel educativo -->
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.nivel.id_for_label }}" class="form-label fw-bold">
+                                    <i class="fas fa-graduation-cap me-1 text-primary"></i>Nivel *
+                                </label>
+                                {{ form.nivel }}
+                                {% if form.nivel.errors %}
+                                <div class="invalid-feedback d-block">{{ form.nivel.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Área -->
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.area.id_for_label }}" class="form-label fw-bold">
+                                    <i class="fas fa-book me-1 text-primary"></i>Área *
+                                </label>
+                                {{ form.area }}
+                                {% if form.area.errors %}
+                                <div class="invalid-feedback d-block">{{ form.area.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Nivel de dificultad -->
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.nivel_dificultad.id_for_label }}" class="form-label fw-bold">
+                                    <i class="fas fa-chart-line me-1 text-primary"></i>Dificultad *
+                                </label>
+                                {{ form.nivel_dificultad }}
+                                {% if form.nivel_dificultad.errors %}
+                                <div class="invalid-feedback d-block">{{ form.nivel_dificultad.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Competencia Padre -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.padre.id_for_label }}" class="form-label fw-bold">
+                                    <i class="fas fa-sitemap me-1 text-primary"></i>Competencia Padre
+                                </label>
+                                {{ form.padre }}
+                                {% if form.padre.errors %}
+                                <div class="invalid-feedback d-block">{{ form.padre.errors|join:", " }}</div>
+                                {% endif %}
+                                <div class="form-text">Si es una subcompetencia, selecciona la competencia principal</div>
+                            </div>
+                            
+                            <!-- Orden -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.orden.id_for_label }}" class="form-label fw-bold">
+                                    <i class="fas fa-sort me-1 text-primary"></i>Orden
+                                </label>
+                                <input type="number" name="orden" class="form-control" value="0" min="0">
+                                <div class="form-text">Orden de visualización (menor = primero)</div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Color -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.color.id_for_label }}" class="form-label fw-bold">
+                                    <i class="fas fa-palette me-1 text-primary"></i>Color
+                                </label>
+                                {{ form.color }}
+                                {% if form.color.errors %}
+                                <div class="invalid-feedback d-block">{{ form.color.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Icono -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.icono.id_for_label }}" class="form-label fw-bold">
+                                    <i class="fas fa-icons me-1 text-primary"></i>Icono
+                                </label>
+                                {{ form.icono }}
+                                {% if form.icono.errors %}
+                                <div class="invalid-feedback d-block">{{ form.icono.errors|join:", " }}</div>
+                                {% endif %}
+                                <div class="form-text">Nombre del icono de Font Awesome (Ej: fas fa-brain)</div>
+                            </div>
+                        </div>
+
+                        <!-- Activa -->
+                        <div class="mb-3">
+                            <div class="form-check">
+                                {{ form.activa }}
+                                <label class="form-check-label fw-bold" for="{{ form.activa.id_for_label }}">
+                                    <i class="fas fa-check-circle me-1 text-success"></i>Competencia Activa
+                                </label>
+                            </div>
+                            {% if form.activa.errors %}
+                            <div class="invalid-feedback d-block">{{ form.activa.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Información adicional -->
+                        <div class="alert alert-info mt-3">
+                            <div class="d-flex">
+                                <i class="fas fa-lightbulb fa-2x me-3"></i>
+                                <div>
+                                    <strong>Consejos para crear competencias:</strong><br>
+                                    <small>
+                                        • Usa códigos únicos y descriptivos<br>
+                                        • Define claramente los objetivos de aprendizaje<br>
+                                        • Establece niveles adecuados al grado escolar<br>
+                                        • Las subcompetencias permiten mayor granularidad
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Botones de acción -->
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save me-2"></i>Crear Competencia
+                            </button>
+                            <a href="{% url 'core:lista_competencias' %}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-times me-2"></i>Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Agregar clases de Bootstrap a los campos del formulario
+    const selectFields = ['nivel', 'area', 'nivel_dificultad', 'padre'];
+    selectFields.forEach(function(field) {
+        const element = document.getElementById('id_' + field);
+        if (element) {
+            element.classList.add('form-select');
+        }
+    });
+    
+    const inputFields = ['codigo', 'nombre', 'icono'];
+    inputFields.forEach(function(field) {
+        const element = document.getElementById('id_' + field);
+        if (element) {
+            element.classList.add('form-control');
+        }
+    });
+    
+    const descripcionField = document.getElementById('id_descripcion');
+    if (descripcionField) {
+        descripcionField.classList.add('form-control');
+        descripcionField.setAttribute('rows', '4');
+    }
+    
+    const colorField = document.getElementById('id_color');
+    if (colorField) {
+        colorField.classList.add('form-control');
+        colorField.setAttribute('type', 'color');
+    }
+    
+    const activaField = document.getElementById('id_activa');
+    if (activaField) {
+        activaField.classList.add('form-check-input');
+    }
+});
+</script>
+{% endblock %}

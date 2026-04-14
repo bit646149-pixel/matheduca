@@ -1,0 +1,354 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-file-alt me-2"></i>Crear Nuevo Examen
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="examenForm">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.titulo.id_for_label }}" class="form-label">
+                                    {{ form.titulo.label }}
+                                </label>
+                                {{ form.titulo }}
+                                {% if form.titulo.errors %}
+                                <div class="text-danger">
+                                    {{ form.titulo.errors }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.curso.id_for_label }}" class="form-label">
+                                    {{ form.curso.label }}
+                                </label>
+                                {{ form.curso }}
+                                {% if form.curso.errors %}
+                                <div class="text-danger">
+                                    {{ form.curso.errors }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.descripcion.id_for_label }}" class="form-label">
+                                {{ form.descripcion.label }}
+                            </label>
+                            {{ form.descripcion }}
+                            {% if form.descripcion.errors %}
+                            <div class="text-danger">
+                                {{ form.descripcion.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.fecha_inicio.id_for_label }}" class="form-label">
+                                    {{ form.fecha_inicio.label }}
+                                </label>
+                                {{ form.fecha_inicio }}
+                                {% if form.fecha_inicio.errors %}
+                                <div class="text-danger">
+                                    {{ form.fecha_inicio.errors }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.fecha_fin.id_for_label }}" class="form-label">
+                                    {{ form.fecha_fin.label }}
+                                </label>
+                                {{ form.fecha_fin }}
+                                {% if form.fecha_fin.errors %}
+                                <div class="text-danger">
+                                    {{ form.fecha_fin.errors }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.duracion_minutos.id_for_label }}" class="form-label">
+                                    {{ form.duracion_minutos.label }}
+                                </label>
+                                {{ form.duracion_minutos }}
+                                {% if form.duracion_minutos.errors %}
+                                <div class="text-danger">
+                                    {{ form.duracion_minutos.errors }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.intentos_permitidos.id_for_label }}" class="form-label">
+                                    {{ form.intentos_permitidos.label }}
+                                </label>
+                                {{ form.intentos_permitidos }}
+                                {% if form.intentos_permitidos.errors %}
+                                <div class="text-danger">
+                                    {{ form.intentos_permitidos.errors }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.puntaje_maximo.id_for_label }}" class="form-label">
+                                    {{ form.puntaje_maximo.label }}
+                                </label>
+                                {{ form.puntaje_maximo }}
+                                {% if form.puntaje_maximo.errors %}
+                                <div class="text-danger">
+                                    {{ form.puntaje_maximo.errors }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Sección de ejercicios -->
+                        <div class="border rounded p-3 mb-4">
+                            <h5 class="mb-3">
+                                <i class="fas fa-tasks me-2"></i>Ejercicios del Examen
+                            </h5>
+                            
+                            <div id="ejercicios-container">
+                                <!-- Los ejercicios se añadirán aquí dinámicamente -->
+                            </div>
+                            
+                            <div class="d-flex justify-content-between mt-3">
+                                <button type="button" class="btn btn-outline-primary" id="agregar-ejercicio">
+                                    <i class="fas fa-plus me-1"></i>Añadir Ejercicio
+                                </button>
+                                
+                                <button type="button" class="btn btn-outline-success" id="generar-con-ia">
+                                    <i class="fas fa-robot me-1"></i>Generar con IA
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'core:dashboard_principal' %}" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-times me-1"></i>Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>Guardar Examen
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Modal para generación con IA -->
+            <div class="modal fade" id="modalIA" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header bg-info text-white">
+                            <h5 class="modal-title">
+                                <i class="fas fa-robot me-2"></i>Generar Ejercicios con IA
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label">Tema principal:</label>
+                                <input type="text" class="form-control" id="temaIA" 
+                                       placeholder="Ej: Ecuaciones cuadráticas">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Cantidad de ejercicios:</label>
+                                <select class="form-select" id="cantidadIA">
+                                    <option value="3">3 ejercicios</option>
+                                    <option value="5" selected>5 ejercicios</option>
+                                    <option value="8">8 ejercicios</option>
+                                    <option value="10">10 ejercicios</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Dificultad:</label>
+                                <select class="form-select" id="dificultadIA">
+                                    <option value="facil">Fácil</option>
+                                    <option value="media" selected>Media</option>
+                                    <option value="dificil">Difícil</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                Cancelar
+                            </button>
+                            <button type="button" class="btn btn-info" id="generarEjerciciosIA">
+                                <i class="fas fa-magic me-1"></i>Generar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Añadir clases Bootstrap a los campos del formulario
+    const formFields = document.querySelectorAll('input, select, textarea');
+    formFields.forEach(field => {
+        if (!field.classList.contains('form-control') && field.tagName !== 'BUTTON') {
+            field.classList.add('form-control');
+        }
+        if (field.tagName === 'SELECT') {
+            field.classList.add('form-select');
+        }
+    });
+
+    // Modal para IA
+    const modalIA = new bootstrap.Modal(document.getElementById('modalIA'));
+    
+    document.getElementById('generar-con-ia').addEventListener('click', function() {
+        modalIA.show();
+    });
+    
+    // Contador para ejercicios
+    let ejercicioCount = 0;
+    
+    function agregarEjercicio(enunciado = '', tipo = 'opcion_multiple', opciones = [], respuesta = '', puntos = 10) {
+        ejercicioCount++;
+        const container = document.getElementById('ejercicios-container');
+        
+        const ejercicioHTML = `
+        <div class="card mb-3 ejercicio-item" id="ejercicio-${ejercicioCount}">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <span>Ejercicio #${ejercicioCount}</span>
+                <button type="button" class="btn btn-sm btn-danger" onclick="eliminarEjercicio(${ejercicioCount})">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Enunciado:</label>
+                    <textarea class="form-control" name="ejercicio_enunciado_${ejercicioCount}" 
+                              rows="3" placeholder="Describe el ejercicio...">${enunciado}</textarea>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Tipo:</label>
+                        <select class="form-select" name="ejercicio_tipo_${ejercicioCount}">
+                            <option value="opcion_multiple" ${tipo === 'opcion_multiple' ? 'selected' : ''}>
+                                Opción Múltiple
+                            </option>
+                            <option value="texto_libre" ${tipo === 'texto_libre' ? 'selected' : ''}>
+                                Texto Libre
+                            </option>
+                            <option value="numerico" ${tipo === 'numerico' ? 'selected' : ''}>
+                                Numérico
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Puntos:</label>
+                        <input type="number" class="form-control" name="ejercicio_puntos_${ejercicioCount}" 
+                               value="${puntos}" min="1" max="100">
+                    </div>
+                </div>
+                
+                <div class="opciones-container" id="opciones-${ejercicioCount}">
+                    <!-- Las opciones se añadirán aquí si es tipo opción múltiple -->
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Respuesta correcta:</label>
+                    <input type="text" class="form-control" name="ejercicio_respuesta_${ejercicioCount}" 
+                           value="${respuesta}" placeholder="Respuesta esperada...">
+                </div>
+            </div>
+        </div>
+        `;
+        
+        container.insertAdjacentHTML('beforeend', ejercicioHTML);
+    }
+    
+    // Añadir primer ejercicio por defecto
+    agregarEjercicio();
+    
+    // Evento para añadir ejercicio manual
+    document.getElementById('agregar-ejercicio').addEventListener('click', function() {
+        agregarEjercicio();
+    });
+    
+    // Función para eliminar ejercicio
+    window.eliminarEjercicio = function(id) {
+        const ejercicio = document.getElementById(`ejercicio-${id}`);
+        if (ejercicio) {
+            ejercicio.remove();
+        }
+    };
+    
+    // Generar ejercicios con IA
+    document.getElementById('generarEjerciciosIA').addEventListener('click', function() {
+        const tema = document.getElementById('temaIA').value;
+        const cantidad = document.getElementById('cantidadIA').value;
+        const dificultad = document.getElementById('dificultadIA').value;
+        
+        if (!tema) {
+            alert('Por favor, ingresa un tema');
+            return;
+        }
+        
+        // Simular generación con IA (en producción harías una llamada AJAX)
+        for (let i = 0; i < cantidad; i++) {
+            const enunciado = `Ejercicio sobre ${tema} (${dificultad}): Pregunta ${i+1}`;
+            agregarEjercicio(enunciado, 'opcion_multiple', [], 'Respuesta correcta', 10);
+        }
+        
+        modalIA.hide();
+        alert(`Se generaron ${cantidad} ejercicios sobre "${tema}"`);
+    });
+});
+</script>
+
+<style>
+.ejercicio-item {
+    transition: transform 0.2s;
+}
+.ejercicio-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+/* Estilos para los campos del formulario */
+.form-control, .form-select {
+    display: block;
+    width: 100%;
+    padding: 0.375rem 0.75rem;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #212529;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.form-control:focus, .form-select:focus {
+    color: #212529;
+    background-color: #fff;
+    border-color: #86b7fe;
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.form-label {
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+</style>
+{% endblock %}

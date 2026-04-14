@@ -1,0 +1,1281 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - MathEduca</title>
+    
+    <!-- CDNs -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css">
+    
+    <style>
+        /* ===== VARIABLES Y RESET ===== */
+        :root {
+            --primary-blue: #2d5af1;
+            --dark-blue: #1a3fd9;
+            --light-blue: #5d8cf7;
+            --vibrant-orange: #ff6b35;
+            --light-orange: #ff9e00;
+            --soft-orange: #ffb347;
+            --accent-teal: #00d4ff;
+            --white: #ffffff;
+            --light-gray: #f8f9fa;
+            --medium-gray: #e9ecef;
+            --dark-gray: #6c757d;
+            --text-dark: #212529;
+            --text-medium: #495057;
+            --text-light: #868e96;
+            
+            --gradient-blue: linear-gradient(135deg, #2d5af1 0%, #1a3fd9 100%);
+            --gradient-orange: linear-gradient(135deg, #ff6b35 0%, #ff9e00 100%);
+            --gradient-teal: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+            --gradient-bg: linear-gradient(135deg, #e8f0ff 0%, #fff0e6 50%, #ffe8cc 100%);
+            --gradient-side: linear-gradient(145deg, #1a3fd9 0%, #2d5af1 30%, #ff6b35 70%, #ff9e00 100%);
+            
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.15);
+            --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.18);
+            --shadow-primary: 0 8px 32px rgba(45, 90, 241, 0.2);
+            --shadow-orange: 0 8px 32px rgba(255, 107, 53, 0.2);
+            
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --radius-xl: 32px;
+            
+            --spacing-xs: 0.5rem;
+            --spacing-sm: 1rem;
+            --spacing-md: 1.5rem;
+            --spacing-lg: 2rem;
+            --spacing-xl: 3rem;
+            
+            --transition-fast: 0.2s ease;
+            --transition-normal: 0.3s ease;
+            --transition-slow: 0.5s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--gradient-bg);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-sm);
+            overflow-x: hidden;
+            position: relative;
+            line-height: 1.6;
+            color: var(--text-dark);
+        }
+        
+        /* ===== FONDO ANIMADO ===== */
+        .bg-animation {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -2;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        
+        .bg-particle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--primary-blue), transparent);
+            animation: floatParticle 20s infinite linear;
+            opacity: 0.3;
+        }
+        
+        .bg-particle:nth-child(2n) {
+            background: radial-gradient(circle, var(--vibrant-orange), transparent);
+        }
+        
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.4;
+            }
+            90% {
+                opacity: 0.4;
+            }
+            100% {
+                transform: translateY(-100px) translateX(100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* ===== CONTENEDOR PRINCIPAL ===== */
+        .register-wrapper {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .register-container {
+            display: flex;
+            width: 100%;
+            min-height: 850px;
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-xl);
+            background-color: rgba(255, 255, 255, 0.97);
+            position: relative;
+            z-index: 1;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        /* ===== LADO IZQUIERDO - ILUSTRACIÓN ===== */
+        .illustration-side {
+            flex: 1;
+            background: var(--gradient-side);
+            padding: var(--spacing-xl) var(--spacing-lg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            color: var(--white);
+            position: relative;
+            overflow: hidden;
+            min-width: 0;
+        }
+        
+        .illustration-content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        /* Elementos matemáticos flotantes */
+        .math-element {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: var(--white);
+            z-index: 1;
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.2));
+            opacity: 0.2;
+            animation: floatElement 20s infinite ease-in-out;
+        }
+        
+        @keyframes floatElement {
+            0%, 100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(20px, -30px) rotate(90deg);
+            }
+            50% {
+                transform: translate(-15px, 20px) rotate(180deg);
+            }
+            75% {
+                transform: translate(30px, 15px) rotate(270deg);
+            }
+        }
+        
+        .math-element:nth-child(2n) {
+            animation-delay: 5s;
+            animation-duration: 25s;
+        }
+        
+        .math-element:nth-child(3n) {
+            animation-delay: 10s;
+            animation-duration: 30s;
+        }
+        
+        /* Contenido de ilustración */
+        .illustration-title {
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            font-weight: 900;
+            margin-bottom: var(--spacing-md);
+            color: var(--white);
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            line-height: 1.2;
+        }
+        
+        .illustration-text {
+            font-size: clamp(1rem, 1.2vw, 1.25rem);
+            line-height: 1.7;
+            color: rgba(255, 255, 255, 0.95);
+            margin-bottom: var(--spacing-xl);
+            max-width: 90%;
+        }
+        
+        /* Lista de beneficios */
+        .benefits-list {
+            list-style: none;
+            padding: 0;
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .benefits-list li {
+            margin-bottom: var(--spacing-sm);
+            display: flex;
+            align-items: flex-start;
+            color: var(--white);
+            font-size: 1.05rem;
+        }
+        
+        .benefits-list i {
+            margin-right: var(--spacing-sm);
+            font-size: 1.25rem;
+            background: rgba(255, 255, 255, 0.15);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        
+        /* Estadísticas */
+        .stats-container {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-sm);
+            text-align: center;
+        }
+        
+        .stat-item {
+            padding: var(--spacing-xs);
+        }
+        
+        .stat-number {
+            font-size: clamp(1.5rem, 2.5vw, 2.5rem);
+            font-weight: 900;
+            color: var(--white);
+            display: block;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            line-height: 1;
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-top: 6px;
+            line-height: 1.3;
+        }
+        
+        /* ===== LADO DERECHO - FORMULARIO ===== */
+        .form-side {
+            flex: 1.2;
+            padding: var(--spacing-xl) var(--spacing-lg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 248, 240, 0.98) 100%);
+            position: relative;
+            overflow-y: auto;
+        }
+        
+        /* Header de marca */
+        .brand-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: var(--spacing-xl);
+            position: relative;
+        }
+        
+        .brand-logo-container {
+            position: relative;
+            margin-right: var(--spacing-md);
+        }
+        
+        .brand-logo {
+            font-size: clamp(2.5rem, 4vw, 4rem);
+            background: var(--gradient-orange);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 3px 6px rgba(0,0,0,0.15));
+            position: relative;
+            z-index: 2;
+        }
+        
+        .logo-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-orange);
+            border-radius: 50%;
+            filter: blur(12px);
+            opacity: 0.6;
+            z-index: 1;
+            animation: pulseGlow 3s infinite alternate;
+        }
+        
+        @keyframes pulseGlow {
+            0% { opacity: 0.4; transform: translate(-50%, -50%) scale(0.9); }
+            100% { opacity: 0.7; transform: translate(-50%, -50%) scale(1.1); }
+        }
+        
+        .brand-title {
+            font-size: clamp(1.8rem, 3vw, 2.8rem);
+            font-weight: 900;
+            background: linear-gradient(90deg, var(--primary-blue), var(--dark-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+            line-height: 1.1;
+        }
+        
+        .brand-subtitle {
+            font-size: 0.95rem;
+            color: var(--dark-gray);
+            font-weight: 500;
+            margin-top: 4px;
+            letter-spacing: 0.3px;
+        }
+        
+        /* Encabezado del formulario */
+        .form-header {
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .form-title {
+            font-size: clamp(1.5rem, 2.5vw, 2.4rem);
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: var(--spacing-xs);
+            position: relative;
+            display: inline-block;
+        }
+        
+        .form-title:after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 60px;
+            height: 5px;
+            background: var(--gradient-orange);
+            border-radius: 3px;
+        }
+        
+        .form-subtitle {
+            color: var(--text-medium);
+            margin-top: var(--spacing-md);
+            font-size: 1rem;
+            line-height: 1.6;
+            max-width: 500px;
+        }
+        
+        .form-subtitle a {
+            color: var(--vibrant-orange);
+            font-weight: 700;
+            text-decoration: none;
+            transition: color var(--transition-fast);
+        }
+        
+        .form-subtitle a:hover {
+            color: var(--dark-blue);
+            text-decoration: underline;
+        }
+        
+        /* Campos del formulario */
+        .form-group {
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+            display: block;
+        }
+        
+        .required-field::after {
+            content: " *";
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .input-group {
+            margin-bottom: var(--spacing-md);
+            position: relative;
+            transition: transform var(--transition-normal);
+        }
+        
+        .input-group:hover {
+            transform: translateY(-2px);
+        }
+        
+        .input-group .input-group-text {
+            background: var(--gradient-blue);
+            border: none;
+            color: var(--white);
+            padding: 0.875rem 1rem;
+            font-size: 1.1rem;
+            border-radius: var(--radius-md) 0 0 var(--radius-md);
+            width: 50px;
+            justify-content: center;
+            transition: all var(--transition-normal);
+        }
+        
+        .input-group:hover .input-group-text {
+            background: var(--gradient-orange);
+        }
+        
+        .form-control, .form-select {
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--medium-gray);
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            transition: all var(--transition-normal);
+            font-size: 1rem;
+            background-color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+            height: auto;
+            color: var(--text-dark);
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 0.25rem rgba(45, 90, 241, 0.15);
+            background-color: var(--white);
+        }
+        
+        .form-control::placeholder, .form-select::placeholder {
+            color: var(--text-light);
+            opacity: 0.8;
+        }
+        
+        .is-invalid {
+            border-color: #dc3545 !important;
+        }
+        
+        .error-message {
+            color: #dc3545;
+            font-size: 0.875rem;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        /* Toggle de contraseña */
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            z-index: 10;
+            font-size: 1.1rem;
+            transition: all var(--transition-fast);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-sm);
+        }
+        
+        .password-toggle:hover {
+            color: var(--vibrant-orange);
+            background: rgba(45, 90, 241, 0.08);
+        }
+        
+        /* Indicador de fortaleza de contraseña */
+        .password-strength {
+            margin-top: 8px;
+            height: 4px;
+            background: var(--medium-gray);
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .strength-meter {
+            height: 100%;
+            width: 0;
+            transition: width var(--transition-normal), background-color var(--transition-normal);
+            border-radius: 2px;
+        }
+        
+        /* Botón de envío */
+        .submit-btn {
+            background: var(--gradient-orange);
+            border: none;
+            padding: 1rem 2rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border-radius: var(--radius-md);
+            transition: all var(--transition-normal);
+            margin-top: var(--spacing-md);
+            letter-spacing: 0.3px;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            width: 100%;
+            box-shadow: var(--shadow-orange);
+            color: var(--white);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .submit-btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-blue);
+            transition: left var(--transition-normal);
+            z-index: -1;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(255, 107, 53, 0.25);
+        }
+        
+        .submit-btn:hover:before {
+            left: 0;
+        }
+        
+        /* Inicio de sesión */
+        .login-section {
+            margin-top: var(--spacing-xl);
+            text-align: center;
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            background: rgba(45, 90, 241, 0.03);
+            border: 1px solid rgba(45, 90, 241, 0.1);
+        }
+        
+        .login-text {
+            color: var(--text-medium);
+            margin-bottom: var(--spacing-md);
+            font-size: 1rem;
+        }
+        
+        .login-btn {
+            border: 2px solid var(--primary-blue);
+            color: var(--primary-blue);
+            padding: 0.875rem 2rem;
+            font-weight: 700;
+            border-radius: var(--radius-md);
+            transition: all var(--transition-normal);
+            background: var(--white);
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            min-width: 200px;
+        }
+        
+        .login-btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-orange);
+            transition: left var(--transition-normal);
+            z-index: -1;
+        }
+        
+        .login-btn:hover {
+            color: var(--white);
+            border-color: transparent;
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-orange);
+        }
+        
+        .login-btn:hover:before {
+            left: 0;
+        }
+        
+        /* Términos y condiciones */
+        .terms-checkbox {
+            display: flex;
+            align-items: flex-start;
+            margin: var(--spacing-lg) 0;
+            padding: var(--spacing-sm);
+            background: rgba(45, 90, 241, 0.05);
+            border-radius: var(--radius-md);
+        }
+        
+        .terms-checkbox input {
+            margin-top: 4px;
+            margin-right: var(--spacing-sm);
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+        
+        .terms-label {
+            font-size: 0.95rem;
+            color: var(--text-medium);
+            line-height: 1.5;
+        }
+        
+        .terms-label a {
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .terms-label a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Footer del formulario */
+        .form-footer {
+            margin-top: var(--spacing-xl);
+            text-align: center;
+            padding-top: var(--spacing-md);
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .footer-text {
+            color: var(--text-light);
+            font-size: 0.875rem;
+            margin-bottom: 0;
+        }
+        
+        /* Alertas */
+        .alert {
+            border-radius: var(--radius-md);
+            border: none;
+            box-shadow: var(--shadow-sm);
+            padding: var(--spacing-md);
+            border-left: 6px solid;
+            margin-bottom: var(--spacing-lg);
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .alert-success {
+            background-color: rgba(46, 204, 113, 0.12);
+            color: #27ae60;
+            border-left-color: #27ae60;
+        }
+        
+        .alert-danger {
+            background-color: rgba(231, 76, 60, 0.12);
+            color: #c0392b;
+            border-left-color: #c0392b;
+        }
+        
+        /* ===== RESPONSIVE DESIGN ===== */
+        @media (max-width: 991px) {
+            .register-container {
+                flex-direction: column;
+                min-height: auto;
+            }
+            
+            .illustration-side,
+            .form-side {
+                padding: var(--spacing-lg) var(--spacing-md);
+            }
+        }
+        
+        @media (max-width: 767px) {
+            .register-container {
+                border-radius: var(--radius-lg);
+            }
+            
+            .illustration-side,
+            .form-side {
+                padding: var(--spacing-md) var(--spacing-sm);
+            }
+            
+            .benefits-list li {
+                font-size: 0.95rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: var(--spacing-xs);
+            }
+            
+            .login-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fondo animado -->
+    <div class="bg-animation" id="bgAnimation"></div>
+    
+    <div class="register-wrapper">
+        <div class="register-container">
+            <!-- Lado izquierdo: Ilustración -->
+            <div class="illustration-side">
+                <!-- Elementos matemáticos decorativos -->
+                <div class="math-element" style="top: 10%; left: 5%;">
+                    <i class="fas fa-square-root-alt"></i>
+                </div>
+                <div class="math-element" style="top: 75%; left: 3%;">
+                    <i class="fas fa-plus-circle"></i>
+                </div>
+                <div class="math-element" style="top: 15%; right: 10%;">
+                    <i class="fas fa-infinity"></i>
+                </div>
+                <div class="math-element" style="bottom: 10%; right: 7%;">
+                    <i class="fas fa-divide"></i>
+                </div>
+                <div class="math-element" style="top: 45%; left: 15%;">
+                    <i class="fas fa-equals"></i>
+                </div>
+                
+                <div class="illustration-content">
+                    <h1 class="illustration-title">
+                        Únete a <span style="color: #ffdd00">MathEduca</span>
+                    </h1>
+                    
+                    <p class="illustration-text">
+                        Regístrate como profesor y comienza a crear cursos, asignar tareas y 
+                        gestionar el aprendizaje de tus estudiantes con nuestra plataforma educativa.
+                    </p>
+                    
+                    <ul class="benefits-list">
+                        <li>
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            <div>
+                                <strong>Crea y gestiona cursos</strong> para tus estudiantes
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fas fa-tasks"></i>
+                            <div>
+                                <strong>Asigna tareas y exámenes</strong> personalizados
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fas fa-chart-bar"></i>
+                            <div>
+                                <strong>Seguimiento del progreso</strong> de cada alumno
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fas fa-robot"></i>
+                            <div>
+                                <strong>Asistente IA</strong> para generar contenido educativo
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fas fa-bullseye"></i>
+                            <div>
+                                <strong>Gestiona competencias</strong> y objetivos de aprendizaje
+                            </div>
+                        </li>
+                    </ul>
+                    
+                    <div class="stats-container">
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-number">5K+</span>
+                                <span class="stat-label">Profesores</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">500+</span>
+                                <span class="stat-label">Lecciones</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">98%</span>
+                                <span class="stat-label">Satisfacción</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Lado derecho: Formulario -->
+            <div class="form-side">
+                <div class="brand-header">
+                    <div class="brand-logo-container">
+                        <div class="logo-glow"></div>
+                        <div class="brand-logo">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="brand-title">MathEduca</div>
+                        <div class="brand-subtitle">Registro de Profesores</div>
+                    </div>
+                </div>
+                
+                <div class="form-header">
+                    <h2 class="form-title">Crear Cuenta de Profesor</h2>
+                    <p class="form-subtitle">
+                        Completa el formulario para comenzar a enseñar en MathEduca.
+                        ¿Ya tienes cuenta? <a href="{% url 'authentication:login' %}">Inicia sesión aquí</a>.
+                    </p>
+                </div>
+                
+                <!-- Mensajes de alerta -->
+                {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        <div class="d-flex align-items-center">
+                            {% if message.tags == 'success' %}
+                                <i class="fas fa-check-circle me-3"></i>
+                            {% elif message.tags == 'error' %}
+                                <i class="fas fa-exclamation-triangle me-3"></i>
+                            {% else %}
+                                <i class="fas fa-info-circle me-3"></i>
+                            {% endif %}
+                            <div>
+                                <h5 class="mb-1">
+                                    {% if message.tags == 'success' %}¡Éxito!{% elif message.tags == 'error' %}Error{% else %}Información{% endif %}
+                                </h5>
+                                <span class="d-block">{{ message }}</span>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <!-- Formulario de registro -->
+                <form method="post" id="registerForm" novalidate>
+                    {% csrf_token %}
+                    
+                    <!-- ✅ ELIMINADO: Campo de tipo de usuario -->
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label required-field">Nombre de Usuario</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="fas fa-user"></i>
+                                    </span>
+                                    <input type="text" name="username" class="form-control" required
+                                           placeholder="ejemplo123" aria-label="Nombre de usuario"
+                                           value="{{ form.username.value|default:'' }}">
+                                </div>
+                                {% if form.username.errors %}
+                                <div class="error-message">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.username.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <!-- Espacio para mantener alineación -->
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label required-field">Nombre</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="fas fa-id-card"></i>
+                                    </span>
+                                    <input type="text" name="first_name" class="form-control" required
+                                           placeholder="Juan" aria-label="Nombre"
+                                           value="{{ form.first_name.value|default:'' }}">
+                                </div>
+                                {% if form.first_name.errors %}
+                                <div class="error-message">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.first_name.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label required-field">Apellidos</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="fas fa-id-card"></i>
+                                    </span>
+                                    <input type="text" name="last_name" class="form-control" required
+                                           placeholder="Pérez García" aria-label="Apellidos"
+                                           value="{{ form.last_name.value|default:'' }}">
+                                </div>
+                                {% if form.last_name.errors %}
+                                <div class="error-message">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.last_name.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label required-field">Correo Electrónico</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-envelope"></i>
+                            </span>
+                            <input type="email" name="email" class="form-control" required
+                                   placeholder="ejemplo@correo.com" aria-label="Correo electrónico"
+                                   value="{{ form.email.value|default:'' }}">
+                        </div>
+                        {% if form.email.errors %}
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-circle"></i>
+                            {{ form.email.errors.0 }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label required-field">Contraseña</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="fas fa-lock"></i>
+                                    </span>
+                                    <input type="password" name="password1" class="form-control" id="password1" required
+                                           placeholder="Mínimo 8 caracteres" aria-label="Contraseña"
+                                           value="{{ form.password1.value|default:'' }}">
+                                    <button type="button" class="password-toggle" id="togglePassword1" aria-label="Mostrar/ocultar contraseña">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                {% if form.password1.errors %}
+                                <div class="error-message">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.password1.errors.0 }}
+                                </div>
+                                {% endif %}
+                                <div class="password-strength" id="passwordStrength">
+                                    <div class="strength-meter" id="strengthMeter"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label required-field">Confirmar Contraseña</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="fas fa-lock"></i>
+                                    </span>
+                                    <input type="password" name="password2" class="form-control" id="password2" required
+                                           placeholder="Repite la contraseña" aria-label="Confirmar contraseña"
+                                           value="{{ form.password2.value|default:'' }}">
+                                    <button type="button" class="password-toggle" id="togglePassword2" aria-label="Mostrar/ocultar contraseña">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                {% if form.password2.errors %}
+                                <div class="error-message">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.password2.errors.0 }}
+                                </div>
+                                {% endif %}
+                                <div id="passwordMatch" class="mt-1" style="font-size: 0.875rem;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Teléfono</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="fas fa-phone"></i>
+                                    </span>
+                                    <input type="tel" name="telefono" class="form-control"
+                                           placeholder="+51 999 999 999" aria-label="Teléfono"
+                                           value="{{ form.telefono.value|default:'' }}">
+                                </div>
+                                {% if form.telefono.errors %}
+                                <div class="error-message">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.telefono.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Institución</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="fas fa-school"></i>
+                                    </span>
+                                    <input type="text" name="institucion" class="form-control"
+                                           placeholder="Nombre de la institución" aria-label="Institución"
+                                           value="{{ form.institucion.value|default:'' }}">
+                                </div>
+                                {% if form.institucion.errors %}
+                                <div class="error-message">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.institucion.errors.0 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="terms-checkbox">
+                        <input type="checkbox" id="termsCheck" name="terms" required>
+                        <label class="terms-label" for="termsCheck">
+                            Acepto los <a href="#">Términos de Servicio</a> y la <a href="#">Política de Privacidad</a> de MathEduca. 
+                            Autorizo el tratamiento de mis datos para fines educativos.
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn" id="submitButton">
+                        <i class="fas fa-user-plus"></i>
+                        Crear Cuenta de Profesor
+                    </button>
+                </form>
+                
+                <div class="login-section">
+                    <p class="login-text">¿Ya tienes una cuenta en MathEduca?</p>
+                    <a href="{% url 'authentication:login' %}" class="login-btn">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Iniciar Sesión
+                    </a>
+                </div>
+                
+                <!-- Footer del formulario -->
+                <div class="form-footer">
+                    <p class="footer-text">
+                        © 2026 MathEduca. Todos los derechos reservados.
+                        <br class="d-md-none">
+                        <span class="d-none d-md-inline"> | </span>
+                        <a href="#" class="text-decoration-none text-muted">Términos de servicio</a> | 
+                        <a href="#" class="text-decoration-none text-muted">Política de privacidad</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    <script>
+        // Inicializar AOS
+        AOS.init({
+            duration: 600,
+            once: true,
+            offset: 100
+        });
+        
+        // Crear fondo animado
+        function createBackground() {
+            const container = document.getElementById('bgAnimation');
+            const particleCount = window.innerWidth < 768 ? 15 : 25;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('bg-particle');
+                
+                const size = Math.random() * 100 + 30;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                const startX = Math.random() * 100;
+                particle.style.left = `${startX}%`;
+                
+                const duration = 15 + Math.random() * 20;
+                const delay = Math.random() * 10;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${delay}s`;
+                
+                container.appendChild(particle);
+            }
+        }
+        
+        // Toggle para mostrar/ocultar contraseña
+        function setupPasswordToggle(toggleId, passwordId) {
+            const toggleBtn = document.getElementById(toggleId);
+            const passwordInput = document.getElementById(passwordId);
+            
+            if (!toggleBtn || !passwordInput) return;
+            
+            toggleBtn.addEventListener('click', function() {
+                const icon = this.querySelector('i');
+                
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                    this.setAttribute('aria-label', 'Ocultar contraseña');
+                } else {
+                    passwordInput.type = 'password';
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                    this.setAttribute('aria-label', 'Mostrar contraseña');
+                }
+            });
+        }
+        
+        // Verificación de fortaleza de contraseña
+        function checkPasswordStrength(password) {
+            let strength = 0;
+            const meter = document.getElementById('strengthMeter');
+            
+            if (!meter) return;
+            
+            if (password.length >= 8) strength += 25;
+            if (password.length >= 12) strength += 15;
+            if (/[A-Z]/.test(password)) strength += 20;
+            if (/[a-z]/.test(password)) strength += 20;
+            if (/[0-9]/.test(password)) strength += 20;
+            if (/[^A-Za-z0-9]/.test(password)) strength += 20;
+            
+            strength = Math.min(strength, 100);
+            meter.style.width = `${strength}%`;
+            
+            if (strength < 40) {
+                meter.style.backgroundColor = '#dc3545';
+            } else if (strength < 70) {
+                meter.style.backgroundColor = '#ffc107';
+            } else if (strength < 90) {
+                meter.style.backgroundColor = '#28a745';
+            } else {
+                meter.style.backgroundColor = '#20c997';
+            }
+        }
+        
+        // Verificación de coincidencia de contraseñas
+        function checkPasswordMatch() {
+            const password1 = document.getElementById('password1');
+            const password2 = document.getElementById('password2');
+            const matchIndicator = document.getElementById('passwordMatch');
+            
+            if (!password1 || !password2 || !matchIndicator) return;
+            
+            if (!password1.value || !password2.value) {
+                matchIndicator.innerHTML = '';
+                return;
+            }
+            
+            if (password1.value === password2.value) {
+                matchIndicator.innerHTML = '<span style="color: #28a745;"><i class="fas fa-check-circle me-1"></i> Las contraseñas coinciden</span>';
+            } else {
+                matchIndicator.innerHTML = '<span style="color: #dc3545;"><i class="fas fa-times-circle me-1"></i> Las contraseñas no coinciden</span>';
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            createBackground();
+            
+            setupPasswordToggle('togglePassword1', 'password1');
+            setupPasswordToggle('togglePassword2', 'password2');
+            
+            const password1Input = document.getElementById('password1');
+            const password2Input = document.getElementById('password2');
+            
+            if (password1Input) {
+                password1Input.addEventListener('input', function() {
+                    checkPasswordStrength(this.value);
+                    checkPasswordMatch();
+                });
+            }
+            
+            if (password2Input) {
+                password2Input.addEventListener('input', checkPasswordMatch);
+            }
+            
+            const registerForm = document.getElementById('registerForm');
+            const submitBtn = document.getElementById('submitButton');
+            
+            if (registerForm && submitBtn) {
+                registerForm.addEventListener('submit', function(e) {
+                    const termsCheck = document.getElementById('termsCheck');
+                    if (!termsCheck.checked) {
+                        alert('Debes aceptar los términos y condiciones para continuar.');
+                        termsCheck.focus();
+                        e.preventDefault();
+                        return false;
+                    }
+                    
+                    if (password1Input && password2Input) {
+                        if (password1Input.value !== password2Input.value) {
+                            alert('Las contraseñas no coinciden.');
+                            e.preventDefault();
+                            return false;
+                        }
+                        
+                        if (password1Input.value.length < 8) {
+                            alert('La contraseña debe tener al menos 8 caracteres.');
+                            e.preventDefault();
+                            return false;
+                        }
+                    }
+                    
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creando cuenta...';
+                    submitBtn.disabled = true;
+                    return true;
+                });
+            }
+        });
+    </script>
+</body>
+</html>

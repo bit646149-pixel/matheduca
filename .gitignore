@@ -1,0 +1,45 @@
+# Django
+venv_matheduca/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Database
+db.sqlite3
+*.db
+
+# Media files
+media/
+staticfiles/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# AI Models
+models_cache/
+*.bin
+*.safetensors
+
+# Environment
+.env
+.env.local

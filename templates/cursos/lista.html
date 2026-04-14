@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Título y botón de acción -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+            <i class="fas fa-book me-2"></i>Mis Cursos
+        </h1>
+        
+        {% if user.tipo_usuario == 'profesor' %}
+        <!-- CORREGIDO: agregar namespace cursos -->
+        <a href="{% url 'cursos:crear_curso' %}" class="btn btn-success">
+            <i class="fas fa-plus-circle me-2"></i>Nuevo Curso
+        </a>
+        {% endif %}
+    </div>
+    
+    <!-- Tarjetas de cursos -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for curso in cursos %}
+        <div class="col">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="card-title mb-0">{{ curso.nombre }}</h5>
+                    <small class="opacity-75">{{ curso.codigo }}</small>
+                </div>
+                
+                <div class="card-body d-flex flex-column">
+                    <!-- Descripción -->
+                    <div class="mb-3 flex-grow-1">
+                        <p class="card-text text-muted small">
+                            {{ curso.descripcion|truncatechars:100 }}
+                        </p>
+                    </div>
+                    
+                    <!-- Info del curso -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small text-muted mb-2">
+                            <span>
+                                <i class="fas fa-user-graduate me-1"></i>
+                                {{ curso.get_nivel_display }}
+                            </span>
+                            <span>
+                                <i class="fas fa-calendar me-1"></i>
+                                {{ curso.periodo }}
+                            </span>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between small text-muted">
+                            <span>
+                                <i class="fas fa-chalkboard-teacher me-1"></i>
+                                {{ curso.profesor.get_full_name|default:curso.profesor.username }}
+                            </span>
+                            <span>
+                                <i class="fas fa-users me-1"></i>
+                                {{ curso.inscripciones_activas }} alumnos
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Estado del curso -->
+                    <div class="mb-3">
+                        {% if curso.activo %}
+                        <span class="badge bg-success">
+                            <i class="fas fa-check-circle me-1"></i>Activo
+                        </span>
+                        {% else %}
+                        <span class="badge bg-secondary">
+                            <i class="fas fa-pause-circle me-1"></i>Inactivo
+                        </span>
+                        {% endif %}
+                        
+                        {% if curso.nivel_dificultad %}
+                        <span class="badge bg-info ms-2">
+                            <i class="fas fa-chart-line me-1"></i>
+                            Nivel {{ curso.nivel_dificultad }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Competencias -->
+                    {% if curso.competencias.all %}
+                    <div class="mb-3">
+                        <small class="text-muted d-block mb-1">
+                            <i class="fas fa-bullseye me-1"></i>Competencias:
+                        </small>
+                        <div class="d-flex flex-wrap gap-1">
+                            {% for competencia in curso.competencias.all|slice:":3" %}
+                            <span class="badge bg-light text-dark border">
+                                {{ competencia.nombre|truncatechars:15 }}
+                            </span>
+                            {% endfor %}
+                            {% if curso.competencias.count > 3 %}
+                            <span class="badge bg-light text-dark border">
+                                +{{ curso.competencias.count|add:"-3" }}
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="card-footer bg-transparent border-top-0">
+                    <div class="d-grid gap-2">
+                        <!-- CORREGIDO: agregar namespace cursos -->
+                        <a href="{% url 'cursos:detalle_curso' curso.id %}" class="btn btn-outline-primary">
+                            <i class="fas fa-eye me-2"></i>Ver Detalles
+                        </a>
+                        
+                        {% if user.tipo_usuario == 'profesor' %}
+                        <!-- CORREGIDO: agregar namespace cursos -->
+                        <a href="{% url 'cursos:gestionar_inscripciones' curso.id %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-user-plus me-2"></i>Gestionar Alumnos
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-body text-center py-5">
+                    <div class="mb-3">
+                        <i class="fas fa-book-open fa-3x text-muted"></i>
+                    </div>
+                    <h5 class="text-muted">No tienes cursos asignados</h5>
+                    <p class="text-muted mb-4">
+                        {% if user.tipo_usuario == 'profesor' %}
+                        Crea tu primer curso para comenzar
+                        {% else %}
+                        Consulta con tu profesor para ser inscrito
+                        {% endif %}
+                    </p>
+                    {% if user.tipo_usuario == 'profesor' %}
+                    <!-- CORREGIDO: agregar namespace cursos -->
+                    <a href="{% url 'cursos:crear_curso' %}" class="btn btn-primary">
+                        <i class="fas fa-plus-circle me-2"></i>Crear Primer Curso
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Estadísticas -->
+    {% if cursos %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Resumen de Cursos
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-3">
+                            <div class="border rounded p-3">
+                                <div class="h4 text-primary mb-1">{{ cursos|length }}</div>
+                                <small class="text-muted">Total de Cursos</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="border rounded p-3">
+                                <div class="h4 text-success mb-1">
+                                    {{ cursos|length|default:0 }}
+                                </div>
+                                <small class="text-muted">Cursos Activos</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="border rounded p-3">
+                                {% with total_alumnos=0 %}
+                                    {% for curso in cursos %}
+                                        {% if curso.inscripciones_activas %}
+                                            {% widthratio curso.inscripciones_activas 1 1 as curso_alumnos %}
+                                            {% with total_alumnos=total_alumnos|add:curso_alumnos %}
+                                            {% endwith %}
+                                        {% endif %}
+                                    {% endfor %}
+                                    <div class="h4 text-info mb-1">{{ total_alumnos }}</div>
+                                {% endwith %}
+                                <small class="text-muted">Total Alumnos</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="border rounded p-3">
+                                <div class="h4 text-warning mb-1">
+                                    {% with niveles=0 %}
+                                        {% for curso in cursos %}
+                                            {% if curso.nivel_dificultad %}
+                                                {% with niveles=niveles|add:curso.nivel_dificultad %}
+                                                {% endwith %}
+                                            {% endif %}
+                                        {% endfor %}
+                                        {% if cursos|length > 0 %}
+                                            {{ niveles|floatformat:1 }}
+                                        {% else %}
+                                            0
+                                        {% endif %}
+                                    {% endwith %}
+                                </div>
+                                <small class="text-muted">Dificultad Promedio</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Hover effect para tarjetas
+    const cards = document.querySelectorAll('.card');
+    cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+            this.style.transition = 'transform 0.3s ease';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+});
+</script>
+{% endblock %}

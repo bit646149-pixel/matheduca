@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'actividades:dashboard_actividades' %}">Actividades</a></li>
+            {% if es_profesor %}
+                <li class="breadcrumb-item"><a href="{% url 'actividades:lista_examenes_profesor' %}">Exámenes</a></li>
+            {% else %}
+                <li class="breadcrumb-item"><a href="{% url 'actividades:lista_examenes' %}">Exámenes</a></li>
+            {% endif %}
+            <li class="breadcrumb-item active">{{ examen.titulo }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <!-- Encabezado del examen -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-file-alt me-2"></i>{{ examen.titulo }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Estado del examen -->
+                    <div class="alert alert-info mb-4">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-info-circle fa-2x me-3"></i>
+                            <div>
+                                <strong>Estado del examen:</strong>
+                                {% if examen.fecha_fin < now %}
+                                    <span class="badge bg-secondary ms-2">Finalizado</span>
+                                    <p class="mb-0 mt-1">Este examen ya ha finalizado.</p>
+                                {% elif examen.fecha_inicio > now %}
+                                    <span class="badge bg-warning ms-2">Programado</span>
+                                    <p class="mb-0 mt-1">El examen comenzará el {{ examen.fecha_inicio|date:"d/m/Y H:i" }}</p>
+                                {% else %}
+                                    <span class="badge bg-success ms-2">En curso</span>
+                                    <p class="mb-0 mt-1">El examen está disponible hasta el {{ examen.fecha_fin|date:"d/m/Y H:i" }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Información detallada -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5 class="border-bottom pb-2">Información General</h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th width="40%">Curso:</th>
+                                    <td>{{ examen.curso.nombre }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Profesor:</th>
+                                    <td>{{ examen.curso.profesor.get_full_name|default:examen.curso.profesor.username }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Duración:</th>
+                                    <td>{{ examen.duracion_minutos }} minutos</td>
+                                </tr>
+                                <tr>
+                                    <th>Intentos permitidos:</th>
+                                    <td>{{ examen.intentos_permitidos }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="border-bottom pb-2">Fechas</h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th width="40%">Fecha de inicio:</th>
+                                    <td>{{ examen.fecha_inicio|date:"d/m/Y H:i" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Fecha de fin:</th>
+                                    <td>{{ examen.fecha_fin|date:"d/m/Y H:i" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Tiempo restante:</th>
+                                    <td>
+                                        {% if examen.fecha_fin < now %}
+                                            <span class="text-danger">Finalizado</span>
+                                        {% elif examen.fecha_inicio > now %}
+                                            <span class="text-warning">Aún no comienza</span>
+                                        {% else %}
+                                            <span class="text-success">{{ examen.fecha_fin|timeuntil }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Descripción -->
+                    {% if examen.descripcion %}
+                    <div class="mb-4">
+                        <h5 class="border-bottom pb-2">Descripción</h5>
+                        <div class="p-3 bg-light rounded">
+                            {{ examen.descripcion|linebreaks }}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Instrucciones -->
+                    <div class="mb-4">
+                        <h5 class="border-bottom pb-2">Instrucciones</h5>
+                        <ul class="list-group">
+                            <li class="list-group-item">
+                                <i class="fas fa-clock me-2 text-primary"></i>
+                                Dispondrás de {{ examen.duracion_minutos }} minutos para completar el examen.
+                            </li>
+                            <li class="list-group-item">
+                                <i class="fas fa-redo me-2 text-primary"></i>
+                                Tienes {{ examen.intentos_permitidos }} intento(s) para realizar el examen.
+                            </li>
+                            <li class="list-group-item">
+                                <i class="fas fa-check-circle me-2 text-primary"></i>
+                                Asegúrate de tener una conexión estable a internet.
+                            </li>
+                            <li class="list-group-item">
+                                <i class="fas fa-save me-2 text-primary"></i>
+                                Tus respuestas se guardan automáticamente.
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Acciones según el tipo de usuario y estado -->
+                    <div class="d-flex gap-2 justify-content-between align-items-center">
+                        <div>
+                            {% if es_profesor %}
+                                <a href="{% url 'actividades:lista_examenes_profesor' %}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>Volver a la lista
+                                </a>
+                            {% else %}
+                                <a href="{% url 'actividades:lista_examenes' %}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>Volver a exámenes
+                                </a>
+                            {% endif %}
+                        </div>
+                        
+                        <div>
+                            {% if es_profesor %}
+                                <!-- Acciones para profesor -->
+                                <a href="{% url 'actividades:resultados_examen' examen.id %}" class="btn btn-info">
+                                    <i class="fas fa-chart-bar me-2"></i>Ver Resultados
+                                </a>
+                                <a href="{% url 'actividades:editar_examen' examen.id %}" class="btn btn-warning">
+                                    <i class="fas fa-edit me-2"></i>Editar Examen
+                                </a>
+                            {% else %}
+                                <!-- Acciones para alumno -->
+                                {% if ya_realizado %}
+                                    <div class="alert alert-success d-inline-block mb-0">
+                                        <i class="fas fa-check-circle me-2"></i>
+                                        <strong>Ya realizaste este examen</strong><br>
+                                        <span class="fs-5">Calificación: {{ calificacion|floatformat:1 }}</span>
+                                    </div>
+                                {% else %}
+                                    {% if examen.fecha_inicio <= now and examen.fecha_fin >= now %}
+                                        <a href="{% url 'actividades:realizar_examen' examen.id %}" class="btn btn-success btn-lg">
+                                            <i class="fas fa-play me-2"></i>Comenzar Examen
+                                        </a>
+                                    {% elif examen.fecha_inicio > now %}
+                                        <button class="btn btn-warning" disabled>
+                                            <i class="fas fa-clock me-2"></i>Examen no disponible aún
+                                        </button>
+                                    {% else %}
+                                        <button class="btn btn-secondary" disabled>
+                                            <i class="fas fa-calendar-times me-2"></i>Examen finalizado
+                                        </button>
+                                    {% endif %}
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información adicional para profesores -->
+            {% if es_profesor %}
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2 text-primary"></i>
+                        Estadísticas del Examen
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center">
+                            <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                            <h4>{{ examen.resultadoexamen_set.count }}</h4>
+                            <p class="text-muted">Alumnos que realizaron</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                            <h4>
+                                {% with avg=examen.resultadoexamen_set.all|length %}
+                                    {% if avg > 0 %}
+                                        {{ examen.resultadoexamen_set.all|dictsort:"calificacion"|last|default:"-" }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                {% endwith %}
+                            </h4>
+                            <p class="text-muted">Mejor calificación</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <i class="fas fa-calendar-alt fa-2x text-info mb-2"></i>
+                            <h4>{{ examen.fecha_creacion|date:"d/m/Y" }}</h4>
+                            <p class="text-muted">Fecha de creación</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Si el examen está en curso y el usuario es alumno, mostrar recordatorio
+    {% if not es_profesor and not ya_realizado and examen.fecha_inicio <= now and examen.fecha_fin >= now %}
+    setTimeout(function() {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert alert-warning alert-dismissible fade show mt-3';
+        alertDiv.setAttribute('role', 'alert');
+        alertDiv.innerHTML = `
+            <i class="fas fa-hourglass-half me-2"></i>
+            <strong>¡Recuerda!</strong> El examen estará disponible hasta el {{ examen.fecha_fin|date:"d/m/Y H:i" }}.
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        `;
+        document.querySelector('.card-body').appendChild(alertDiv);
+    }, 1000);
+    {% endif %}
+});
+</script>
+{% endblock %}

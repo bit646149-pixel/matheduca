@@ -1,0 +1,710 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 fw-bold text-success">
+                <i class="fas fa-tasks me-2"></i>Tareas
+            </h1>
+            <p class="text-muted mb-0">
+                {% if user.tipo_usuario == 'profesor' %}
+                    Gestiona las tareas de tus cursos
+                {% else %}
+                    Tareas asignadas y pendientes
+                {% endif %}
+            </p>
+        </div>
+        
+        {% if user.tipo_usuario == 'profesor' %}
+        <div>
+            <a href="{% url 'crear_tarea' %}" class="btn btn-success">
+                <i class="fas fa-plus-circle me-2"></i>Crear Nueva Tarea
+            </a>
+            <button class="btn btn-outline-info ms-2" data-bs-toggle="modal" data-bs-target="#modalFiltros">
+                <i class="fas fa-filter me-2"></i>Filtrar
+            </button>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Resumen rápido -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-start border-primary border-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted">Pendientes</h6>
+                            <h3 class="fw-bold text-primary">{{ resumen.pendientes|default:0 }}</h3>
+                        </div>
+                        <i class="fas fa-clock fa-2x text-primary opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-start border-warning border-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted">Por Vencer</h6>
+                            <h3 class="fw-bold text-warning">{{ resumen.por_vencer|default:0 }}</h3>
+                        </div>
+                        <i class="fas fa-exclamation-triangle fa-2x text-warning opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-start border-success border-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted">Entregadas</h6>
+                            <h3 class="fw-bold text-success">{{ resumen.entregadas|default:0 }}</h3>
+                        </div>
+                        <i class="fas fa-check-circle fa-2x text-success opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-start border-danger border-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted">Vencidas</h6>
+                            <h3 class="fw-bold text-danger">{{ resumen.vencidas|default:0 }}</h3>
+                        </div>
+                        <i class="fas fa-times-circle fa-2x text-danger opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Lista de tareas -->
+    <div class="card shadow">
+        <div class="card-header bg-light">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h5 class="mb-0">Lista de Tareas</h5>
+                </div>
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <input type="text" class="form-control" placeholder="Buscar tareas..." id="buscarTareas">
+                        <button class="btn btn-outline-secondary" type="button" id="btnBuscar">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            {% if tareas %}
+            <div class="list-group list-group-flush">
+                {% for tarea in tareas %}
+                <div class="list-group-item list-group-item-action p-3 tarea-item" 
+                     data-estado="{{ tarea.estado }}" 
+                     data-curso="{{ tarea.curso.id }}"
+                     data-fecha="{{ tarea.fecha_limite.isoformat }}">
+                    <div class="row align-items-center">
+                        <!-- Ícono y título -->
+                        <div class="col-lg-4">
+                            <div class="d-flex align-items-center">
+                                <div class="symbol symbol-50px me-3">
+                                    <span class="symbol-label bg-light-{{ tarea.estado_color }}">
+                                        <i class="fas fa-tasks fs-2 text-{{ tarea.estado_color }}"></i>
+                                    </span>
+                                </div>
+                                <div>
+                                    <a href="{% if user.tipo_usuario == 'profesor' %}{% url 'detalle_tarea_profesor' tarea.id %}{% else %}{% url 'entregar_tarea' tarea.id %}{% endif %}" 
+                                       class="text-dark fw-bold text-hover-primary mb-1 fs-6 d-block">
+                                        {{ tarea.titulo }}
+                                    </a>
+                                    <span class="text-muted fs-7">
+                                        <i class="fas fa-book me-1"></i>{{ tarea.curso.nombre }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Información -->
+                        <div class="col-lg-3">
+                            <div class="d-flex flex-column">
+                                <span class="text-muted fs-7">Fecha límite</span>
+                                <span class="fw-bold {% if tarea.esta_vencida %}text-danger{% elif tarea.esta_proxima %}text-warning{% endif %}">
+                                    {{ tarea.fecha_limite|date:"d/m/Y H:i" }}
+                                </span>
+                                {% if user.tipo_usuario == 'alumno' %}
+                                <small class="text-muted">
+                                    {% if tarea.dias_restantes %}
+                                    {{ tarea.dias_restantes }} días restantes
+                                    {% elif tarea.horas_restantes %}
+                                    {{ tarea.horas_restantes }} horas restantes
+                                    {% endif %}
+                                </small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Estado y progreso -->
+                        <div class="col-lg-3">
+                            {% if user.tipo_usuario == 'profesor' %}
+                            <div class="d-flex flex-column">
+                                <span class="text-muted fs-7">Progreso de entrega</span>
+                                <div class="d-flex align-items-center">
+                                    <div class="progress flex-grow-1 me-2" style="height: 6px;">
+                                        <div class="progress-bar bg-{{ tarea.porcentaje_entregado|default:0|add:"-50"|yesno:"success,warning,danger" }}" 
+                                             style="width: {{ tarea.porcentaje_entregado|default:0 }}%">
+                                        </div>
+                                    </div>
+                                    <span class="fw-bold fs-7">{{ tarea.porcentaje_entregado|default:0 }}%</span>
+                                </div>
+                                <small class="text-muted">
+                                    {{ tarea.entregas_completadas|default:0 }}/{{ tarea.total_estudiantes|default:0 }} estudiantes
+                                </small>
+                            </div>
+                            {% else %}
+                            <div class="d-flex flex-column">
+                                <span class="text-muted fs-7">Tu entrega</span>
+                                {% if tarea.entrega_realizada %}
+                                <span class="badge badge-light-success">
+                                    <i class="fas fa-check me-1"></i> Entregada
+                                </span>
+                                <small class="text-muted">
+                                    {{ tarea.entrega_realizada.fecha_entrega|date:"d/m/Y H:i" }}
+                                </small>
+                                {% if tarea.entrega_realizada.calificacion %}
+                                <small class="fw-bold text-success">
+                                    Calificación: {{ tarea.entrega_realizada.calificacion|floatformat:1 }}/20
+                                </small>
+                                {% endif %}
+                                {% else %}
+                                <span class="badge badge-light-{{ tarea.estado_color }}">
+                                    {{ tarea.get_estado_display }}
+                                </span>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Acciones -->
+                        <div class="col-lg-2 text-end">
+                            <div class="btn-group" role="group">
+                                {% if user.tipo_usuario == 'profesor' %}
+                                <a href="{% url 'editar_tarea' tarea.id %}" 
+                                   class="btn btn-sm btn-icon btn-light-warning" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'calificar_tarea' tarea.id %}" 
+                                   class="btn btn-sm btn-icon btn-light-info" title="Calificar">
+                                    <i class="fas fa-check-double"></i>
+                                </a>
+                                <button class="btn btn-sm btn-icon btn-light-danger" 
+                                        onclick="confirmarEliminar({{ tarea.id }})" title="Eliminar">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                                {% else %}
+                                {% if tarea.estado == 'pendiente' or tarea.estado == 'proxima' %}
+                                <a href="{% url 'entregar_tarea' tarea.id %}" 
+                                   class="btn btn-sm btn-success">
+                                    <i class="fas fa-paper-plane me-1"></i> Entregar
+                                </a>
+                                {% elif tarea.entrega_realizada %}
+                                <a href="{% url 'ver_entrega' tarea.entrega_realizada.id %}" 
+                                   class="btn btn-sm btn-info">
+                                    <i class="fas fa-eye me-1"></i> Ver Entrega
+                                </a>
+                                {% else %}
+                                <button class="btn btn-sm btn-secondary" disabled>
+                                    <i class="fas fa-times me-1"></i> Vencida
+                                </button>
+                                {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Información adicional (expandible) -->
+                    <div class="row mt-3">
+                        <div class="col">
+                            <button class="btn btn-sm btn-link text-muted p-0" 
+                                    type="button" 
+                                    data-bs-toggle="collapse" 
+                                    data-bs-target="#detalles{{ tarea.id }}">
+                                <i class="fas fa-chevron-down me-1"></i> Ver detalles
+                            </button>
+                            
+                            <div id="detalles{{ tarea.id }}" class="collapse mt-2">
+                                <div class="card card-body bg-light">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <h6 class="mb-2">Descripción:</h6>
+                                            <p class="mb-2">{{ tarea.descripcion|linebreaks }}</p>
+                                            
+                                            {% if tarea.instrucciones_adicionales %}
+                                            <h6 class="mb-2 mt-3">Instrucciones adicionales:</h6>
+                                            <p class="mb-0">{{ tarea.instrucciones_adicionales|linebreaks }}</p>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-4">
+                                            <h6 class="mb-2">Detalles técnicos:</h6>
+                                            <ul class="list-unstyled">
+                                                <li class="mb-1">
+                                                    <i class="fas fa-file-alt me-2"></i>
+                                                    {{ tarea.ejercicios.count }} ejercicios
+                                                </li>
+                                                <li class="mb-1">
+                                                    <i class="fas fa-star me-2"></i>
+                                                    {{ tarea.puntaje_total }} puntos totales
+                                                </li>
+                                                <li class="mb-1">
+                                                    <i class="fas fa-calendar me-2"></i>
+                                                    Publicada: {{ tarea.fecha_creacion|date:"d/m/Y" }}
+                                                </li>
+                                                {% if user.tipo_usuario == 'alumno' and tarea.entrega_realizada %}
+                                                <li class="mb-1">
+                                                    <i class="fas fa-clock me-2"></i>
+                                                    Tiempo empleado: {{ tarea.entrega_realizada.tiempo_empleado|default:"--" }}
+                                                </li>
+                                                {% endif %}
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-tasks fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No hay tareas disponibles</h5>
+                {% if user.tipo_usuario == 'profesor' %}
+                <p class="text-muted">Crea tu primera tarea para empezar</p>
+                <a href="{% url 'crear_tarea' %}" class="btn btn-success mt-2">
+                    <i class="fas fa-plus-circle me-2"></i>Crear Tarea
+                </a>
+                {% else %}
+                <p class="text-muted">No tienes tareas asignadas en este momento</p>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Paginación -->
+        {% if tareas.has_other_pages %}
+        <div class="card-footer">
+            <nav aria-label="Paginación de tareas">
+                <ul class="pagination justify-content-center mb-0">
+                    {% if tareas.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ tareas.previous_page_number }}">Anterior</a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for i in tareas.paginator.page_range %}
+                    {% if tareas.number == i %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ i }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ i }}">{{ i }}</a>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+                    
+                    {% if tareas.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ tareas.next_page_number }}">Siguiente</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Panel de ayuda -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-life-ring me-2"></i>Ayuda Rápida
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <h6>Para estudiantes:</h6>
+                    <ul class="small">
+                        <li>Entrega las tareas antes de la fecha límite</li>
+                        <li>Revisa las instrucciones cuidadosamente</li>
+                        <li>Usa el asistente IA si tienes dudas</li>
+                        <li>Guarda borradores periódicamente</li>
+                    </ul>
+                    
+                    <h6 class="mt-3">Para profesores:</h6>
+                    <ul class="small">
+                        <li>Establece fechas límite realistas</li>
+                        <li>Proporciona retroalimentación oportuna</li>
+                        <li>Usa la IA para generar ejercicios</li>
+                        <li>Monitorea el progreso de los estudiantes</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning">
+                    <h6 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Tareas Próximas a Vencer
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if tareas_proximas %}
+                    <div class="list-group list-group-flush">
+                        {% for tarea in tareas_proximas|slice:":3" %}
+                        <div class="list-group-item px-0">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="fw-bold">{{ tarea.titulo }}</span>
+                                    <br>
+                                    <small class="text-muted">{{ tarea.curso.nombre }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-warning">
+                                        {{ tarea.horas_restantes }} horas
+                                    </span>
+                                    <br>
+                                    <a href="{% url 'entregar_tarea' tarea.id %}" class="btn btn-sm btn-warning mt-1">
+                                        Entregar
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center mb-0">No hay tareas próximas a vencer</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de filtros -->
+<div class="modal fade" id="modalFiltros" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-filter me-2"></i>Filtrar Tareas
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formFiltrosTareas">
+                    <div class="mb-3">
+                        <label class="form-label">Por curso:</label>
+                        <select class="form-select" id="filtroCursoTareas">
+                            <option value="">Todos los cursos</option>
+                            {% for curso in cursos %}
+                            <option value="{{ curso.id }}">{{ curso.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Por estado:</label>
+                        <select class="form-select" id="filtroEstadoTareas">
+                            <option value="">Todos los estados</option>
+                            <option value="pendiente">Pendientes</option>
+                            <option value="proxima">Próximas a vencer</option>
+                            <option value="entregada">Entregadas</option>
+                            <option value="vencida">Vencidas</option>
+                            <option value="calificada">Calificadas</option>
+                        </select>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Desde:</label>
+                            <input type="date" class="form-control" id="filtroDesdeTareas">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Hasta:</label>
+                            <input type="date" class="form-control" id="filtroHastaTareas">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="filtroConEntregas">
+                            <label class="form-check-label" for="filtroConEntregas">
+                                Solo tareas con entregas pendientes
+                            </label>
+                        </div>
+                        {% if user.tipo_usuario == 'profesor' %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="filtroSinCalificar">
+                            <label class="form-check-label" for="filtroSinCalificar">
+                                Solo tareas sin calificar
+                            </label>
+                        </div>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cancelar
+                </button>
+                <button type="button" class="btn btn-primary" id="btnAplicarFiltrosTareas">
+                    Aplicar Filtros
+                </button>
+                <button type="button" class="btn btn-outline-danger" id="btnLimpiarFiltrosTareas">
+                    Limpiar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Búsqueda en tiempo real
+    const buscarInput = document.getElementById('buscarTareas');
+    const btnBuscar = document.getElementById('btnBuscar');
+    
+    function buscarTareas() {
+        const termino = buscarInput.value.toLowerCase();
+        const tareas = document.querySelectorAll('.tarea-item');
+        
+        tareas.forEach(tarea => {
+            const texto = tarea.textContent.toLowerCase();
+            tarea.style.display = texto.includes(termino) ? '' : 'none';
+        });
+    }
+    
+    buscarInput.addEventListener('input', buscarTareas);
+    btnBuscar.addEventListener('click', buscarTareas);
+    
+    // Configurar colapsables
+    document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(button => {
+        button.addEventListener('click', function() {
+            const icon = this.querySelector('i');
+            if (icon.classList.contains('fa-chevron-down')) {
+                icon.classList.remove('fa-chevron-down');
+                icon.classList.add('fa-chevron-up');
+            } else {
+                icon.classList.remove('fa-chevron-up');
+                icon.classList.add('fa-chevron-down');
+            }
+        });
+    });
+    
+    // Configurar filtros
+    const modalFiltros = new bootstrap.Modal(document.getElementById('modalFiltros'));
+    
+    document.getElementById('btnAplicarFiltrosTareas').addEventListener('click', function() {
+        aplicarFiltrosTareas();
+        modalFiltros.hide();
+    });
+    
+    document.getElementById('btnLimpiarFiltrosTareas').addEventListener('click', function() {
+        document.getElementById('formFiltrosTareas').reset();
+        aplicarFiltrosTareas();
+    });
+    
+    function aplicarFiltrosTareas() {
+        const curso = document.getElementById('filtroCursoTareas').value;
+        const estado = document.getElementById('filtroEstadoTareas').value;
+        const desde = document.getElementById('filtroDesdeTareas').value;
+        const hasta = document.getElementById('filtroHastaTareas').value;
+        const conEntregas = document.getElementById('filtroConEntregas').checked;
+        const sinCalificar = document.getElementById('filtroSinCalificar')?.checked || false;
+        
+        const tareas = document.querySelectorAll('.tarea-item');
+        
+        tareas.forEach(tarea => {
+            let mostrar = true;
+            const fechaTarea = new Date(tarea.dataset.fecha);
+            
+            // Filtrar por curso
+            if (curso && tarea.dataset.curso !== curso) {
+                mostrar = false;
+            }
+            
+            // Filtrar por estado
+            if (estado && tarea.dataset.estado !== estado) {
+                mostrar = false;
+            }
+            
+            // Filtrar por fecha desde
+            if (desde) {
+                const fechaDesde = new Date(desde);
+                if (fechaTarea < fechaDesde) mostrar = false;
+            }
+            
+            // Filtrar por fecha hasta
+            if (hasta) {
+                const fechaHasta = new Date(hasta);
+                if (fechaTarea > fechaHasta) mostrar = false;
+            }
+            
+            // Filtrar por entregas pendientes (simulado)
+            if (conEntregas) {
+                const estadoTarea = tarea.dataset.estado;
+                if (estadoTarea !== 'pendiente' && estadoTarea !== 'proxima') {
+                    mostrar = false;
+                }
+            }
+            
+            // Filtrar por sin calificar (para profesores)
+            if (sinCalificar && tarea.dataset.estado === 'entregada') {
+                // Aquí se verificaría si la tarea tiene calificación
+                // Por ahora es solo un ejemplo
+            }
+            
+            tarea.style.display = mostrar ? '' : 'none';
+        });
+    }
+    
+    // Contador para tareas próximas a vencer
+    function actualizarContadorProximas() {
+        const tareas = document.querySelectorAll('.tarea-item[data-estado="proxima"]');
+        const ahora = new Date();
+        
+        tareas.forEach(tarea => {
+            const fechaLimite = new Date(tarea.dataset.fecha);
+            const horasRestantes = (fechaLimite - ahora) / (1000 * 60 * 60);
+            
+            if (horasRestantes < 0) {
+                // Actualizar estado a vencida
+                tarea.dataset.estado = 'vencida';
+                tarea.querySelector('.badge').className = 'badge badge-light-danger';
+                tarea.querySelector('.badge').innerHTML = '<i class="fas fa-times me-1"></i> Vencida';
+            } else if (horasRestantes < 24) {
+                // Resaltar tareas que vencen en menos de 24 horas
+                tarea.classList.add('border-warning', 'border-start', 'border-3');
+            }
+        });
+    }
+    
+    // Actualizar cada 30 minutos
+    setInterval(actualizarContadorProximas, 1800000);
+    actualizarContadorProximas(); // Ejecutar al cargar
+    
+    // Notificaciones para tareas próximas
+    function verificarTareasProximas() {
+        const tareasProximas = document.querySelectorAll('.tarea-item[data-estado="proxima"]');
+        
+        tareasProximas.forEach(tarea => {
+            const fechaLimite = new Date(tarea.dataset.fecha);
+            const ahora = new Date();
+            const horasRestantes = (fechaLimite - ahora) / (1000 * 60 * 60);
+            
+            // Notificar si faltan menos de 6 horas
+            if (horasRestantes > 0 && horasRestantes < 6) {
+                const titulo = tarea.querySelector('a').textContent;
+                
+                if (Notification.permission === 'granted') {
+                    new Notification('Tarea Próxima a Vencer', {
+                        body: `${titulo} vence en ${Math.floor(horasRestantes)} horas`,
+                        icon: '/static/img/tarea-icon.png'
+                    });
+                }
+            }
+        });
+    }
+    
+    // Pedir permiso para notificaciones
+    if (Notification.permission === 'default') {
+        Notification.requestPermission();
+    }
+    
+    // Verificar cada hora
+    setInterval(verificarTareasProximas, 3600000);
+    verificarTareasProximas(); // Verificación inicial
+    
+    // Función para confirmar eliminación
+    window.confirmarEliminar = function(id) {
+        if (confirm('¿Estás seguro de que quieres eliminar esta tarea?\nEsta acción no se puede deshacer.')) {
+            // Aquí iría la llamada AJAX para eliminar
+            fetch(`/tareas/eliminar/${id}/`, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error al eliminar la tarea');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error de conexión');
+            });
+        }
+    };
+});
+</script>
+
+<style>
+.symbol {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+}
+.badge-light-success { background-color: #d4edda; color: #155724; }
+.badge-light-warning { background-color: #fff3cd; color: #856404; }
+.badge-light-danger { background-color: #f8d7da; color: #721c24; }
+.badge-light-primary { background-color: #f1f8ff; color: #0366d6; }
+.badge-light-info { background-color: #d1ecf1; color: #0c5460; }
+
+.tarea-item {
+    transition: all 0.3s ease;
+}
+.tarea-item:hover {
+    background-color: #f8f9fa;
+    transform: translateX(5px);
+}
+.btn-icon {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+.list-group-item {
+    border-left: none;
+    border-right: none;
+}
+.list-group-item:first-child {
+    border-top: none;
+}
+.border-start.border-3 {
+    border-left-width: 4px !important;
+}
+.progress {
+    border-radius: 3px;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Crear Curso - MathEduca{% endblock %}
+
+{% block page_header %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h2 fw-bold text-primary mb-2">
+                <i class="fas fa-plus-circle me-2"></i>Crear Nuevo Curso
+            </h1>
+            <p class="text-muted mb-0">Completa los datos para crear un nuevo curso</p>
+        </div>
+        <div>
+            <a href="{% url 'lista_cursos' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Volver a Cursos
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-graduation-cap me-2"></i>Información del Curso
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label">Nombre del Curso *</label>
+                        <input type="text" class="form-control" id="nombre" name="nombre" required>
+                        <div class="form-text">Ej: Matemáticas 5to año, Álgebra Básica, etc.</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="descripcion" name="descripcion" rows="4"></textarea>
+                        <div class="form-text">Describe los objetivos y contenido del curso</div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="nivel" class="form-label">Nivel</label>
+                            <select class="form-select" id="nivel" name="nivel">
+                                <option value="basico">Básico</option>
+                                <option value="intermedio">Intermedio</option>
+                                <option value="avanzado">Avanzado</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="duracion" class="form-label">Duración (semanas)</label>
+                            <input type="number" class="form-control" id="duracion" name="duracion" min="1" value="16">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="imagen" class="form-label">Imagen del Curso</label>
+                        <input type="file" class="form-control" id="imagen" name="imagen" accept="image/*">
+                        <div class="form-text">Opcional. Sube una imagen representativa del curso</div>
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="publico" name="publico">
+                        <label class="form-check-label" for="publico">Curso público</label>
+                        <div class="form-text">Si está marcado, cualquier estudiante puede inscribirse</div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h6 class="mb-3">Configuración adicional</h6>
+                    
+                    <div class="mb-3">
+                        <label for="capacidad_maxima" class="form-label">Capacidad máxima de estudiantes</label>
+                        <input type="number" class="form-control" id="capacidad_maxima" name="capacidad_maxima" min="0" value="30">
+                        <div class="form-text">0 = sin límite</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="fecha_inicio" class="form-label">Fecha de inicio</label>
+                        <input type="date" class="form-control" id="fecha_inicio" name="fecha_inicio">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="fecha_fin" class="form-label">Fecha de finalización</label>
+                        <input type="date" class="form-control" id="fecha_fin" name="fecha_fin">
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="{% url 'lista_cursos' %}" class="btn btn-outline-secondary me-md-2">
+                            <i class="fas fa-times me-2"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Crear Curso
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Ayuda adicional -->
+        <div class="card mt-4 bg-light">
+            <div class="card-body">
+                <h6><i class="fas fa-info-circle text-primary me-2"></i>Consejos para crear un buen curso:</h6>
+                <ul class="mb-0 small">
+                    <li>Usa un nombre claro y descriptivo</li>
+                    <li>Incluye una descripción detallada de los temas a cubrir</li>
+                    <li>Selecciona el nivel adecuado para los estudiantes</li>
+                    <li>Define fechas realistas de inicio y fin</li>
+                    <li>Agrega una imagen atractiva que represente el contenido</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Validar que fecha_fin sea posterior a fecha_inicio
+        const fechaInicio = document.getElementById('fecha_inicio');
+        const fechaFin = document.getElementById('fecha_fin');
+        
+        if (fechaInicio && fechaFin) {
+            fechaInicio.addEventListener('change', function() {
+                fechaFin.min = this.value;
+            });
+        }
+    });
+</script>
+{% endblock %}

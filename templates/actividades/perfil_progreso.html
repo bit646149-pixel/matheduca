@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mi Progreso - MathEduca{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Encabezado -->
+    <div class="row mb-4">
+        <div class="col">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:dashboard_principal' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Mi Progreso</li>
+                </ol>
+            </nav>
+            <h1 class="display-5 mb-2">
+                <i class="fas fa-chart-line me-3 text-primary"></i>
+                Mi Progreso
+            </h1>
+            <p class="lead text-muted">
+                Visualiza tu avance en cursos, tareas y competencias
+            </p>
+        </div>
+    </div>
+
+    <!-- Estadísticas rápidas -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-gradient-primary text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50 mb-2">Cursos Activos</h6>
+                            <h2 class="mb-0">{{ cursos_activos|default:0 }}</h2>
+                        </div>
+                        <i class="fas fa-graduation-cap fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-gradient-success text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50 mb-2">Tareas Completadas</h6>
+                            <h2 class="mb-0">{{ tareas_completadas|default:0 }}</h2>
+                        </div>
+                        <i class="fas fa-tasks fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-gradient-info text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50 mb-2">Exámenes Realizados</h6>
+                            <h2 class="mb-0">{{ examenes_realizados|default:0 }}</h2>
+                        </div>
+                        <i class="fas fa-file-alt fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-gradient-warning text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50 mb-2">Promedio General</h6>
+                            <h2 class="mb-0">{{ promedio_general|floatformat:1|default:"0" }}</h2>
+                        </div>
+                        <i class="fas fa-star fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progreso por curso -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Progreso por Curso
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if progreso_cursos %}
+                        {% for progreso in progreso_cursos %}
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="fw-bold">{{ progreso.curso }}</span>
+                                <span class="text-muted">{{ progreso.porcentaje|floatformat:0 }}%</span>
+                            </div>
+                            <div class="progress" style="height: 10px;">
+                                <div class="progress-bar bg-success" role="progressbar" 
+                                     style="width: {{ progreso.porcentaje }}%"></div>
+                            </div>
+                            <small class="text-muted">
+                                {{ progreso.completadas }}/{{ progreso.total }} actividades completadas
+                            </small>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No estás inscrito en ningún curso activo.</p>
+                            <a href="{% url 'cursos:lista_cursos' %}" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i>Explorar Cursos
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Actividades recientes -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Actividades Recientes
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if actividades_recientes %}
+                        <div class="list-group">
+                            {% for actividad in actividades_recientes %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <i class="fas {{ actividad.icono }} me-2 text-{{ actividad.color }}"></i>
+                                        <span>{{ actividad.descripcion }}</span>
+                                    </div>
+                                    <small class="text-muted">{{ actividad.fecha|date:"d/m/Y" }}</small>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center py-3">No hay actividades recientes.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Competencias -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bullseye me-2"></i>Mis Competencias
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if competencias %}
+                        {% for comp in competencias %}
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="fw-bold">{{ comp.nombre }}</span>
+                                <span class="text-muted">{{ comp.nivel }}</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-info" role="progressbar" 
+                                     style="width: {{ comp.progreso }}%"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center py-3">No hay competencias asignadas.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Recomendaciones -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>Recomendaciones
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Completa tus tareas pendientes para mejorar tu progreso.
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Practica ejercicios regularmente para dominar los temas.
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Revisa el material didáctico de tus cursos.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+}
+.bg-gradient-success {
+    background: linear-gradient(135deg, #1cc88a 0%, #13855c 100%);
+}
+.bg-gradient-info {
+    background: linear-gradient(135deg, #36b9cc 0%, #258391 100%);
+}
+.bg-gradient-warning {
+    background: linear-gradient(135deg, #f6c23e 0%, #dda20a 100%);
+}
+.text-white-50 {
+    color: rgba(255, 255, 255, 0.7);
+}
+.opacity-50 {
+    opacity: 0.5;
+}
+.card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+</style>
+{% endblock %}

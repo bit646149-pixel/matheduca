@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-2">
+                <i class="fas fa-chart-bar me-2 text-primary"></i>
+                Resultados: {{ examen.titulo }}
+            </h1>
+            <p class="text-muted">
+                <i class="fas fa-book me-1"></i> Curso: {{ examen.curso.nombre }}
+            </p>
+        </div>
+        <a href="{% url 'actividades:lista_examenes_profesor' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Volver a Exámenes
+        </a>
+    </div>
+
+    <!-- Estadísticas generales -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-users fa-2x mb-2"></i>
+                    <h3 class="mb-0">{{ total_alumnos }}</h3>
+                    <small>Total Alumnos</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-star fa-2x mb-2"></i>
+                    <h3 class="mb-0">{{ promedio|floatformat:1 }}</h3>
+                    <small>Promedio General</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle fa-2x mb-2"></i>
+                    <h3 class="mb-0">{{ aprobados }}</h3>
+                    <small>Aprobados (≥11)</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-times-circle fa-2x mb-2"></i>
+                    <h3 class="mb-0">{{ reprobados }}</h3>
+                    <small>Reprobados (<11)</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detalles adicionales -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-trophy me-2 text-warning"></i>Mejores Calificaciones</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-1">
+                        <strong>Mejor calificación:</strong> 
+                        <span class="badge bg-success">{{ mejor_calificacion|floatformat:1 }}</span>
+                    </p>
+                    <p class="mb-0">
+                        <strong>Peor calificación:</strong> 
+                        <span class="badge bg-danger">{{ peor_calificacion|floatformat:1 }}</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-calendar me-2 text-primary"></i>Información del Examen</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-1">
+                        <strong>Fecha inicio:</strong> {{ examen.fecha_inicio|date:"d/m/Y H:i" }}
+                    </p>
+                    <p class="mb-1">
+                        <strong>Fecha fin:</strong> {{ examen.fecha_fin|date:"d/m/Y H:i" }}
+                    </p>
+                    <p class="mb-0">
+                        <strong>Duración:</strong> {{ examen.duracion_minutos }} minutos
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de resultados -->
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-list me-2"></i>Resultados por Alumno
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            {% if resultados %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Alumno</th>
+                            <th>Email</th>
+                            <th>Calificación</th>
+                            <th>Fecha de realización</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for resultado in resultados %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>
+                                <i class="fas fa-user-graduate me-1 text-muted"></i>
+                                {{ resultado.alumno.get_full_name|default:resultado.alumno.username }}
+                            </td>
+                            <td>{{ resultado.alumno.email }}</td>
+                            <td>
+                                <span class="fw-bold {% if resultado.calificacion >= 11 %}text-success{% else %}text-danger{% endif %}">
+                                    {{ resultado.calificacion|floatformat:1 }}
+                                </span>
+                            </td>
+                            <td>{{ resultado.fecha_inicio|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                {% if resultado.calificacion >= 18 %}
+                                    <span class="badge bg-success">Excelente</span>
+                                {% elif resultado.calificacion >= 15 %}
+                                    <span class="badge bg-info">Muy Bueno</span>
+                                {% elif resultado.calificacion >= 11 %}
+                                    <span class="badge bg-primary">Aprobado</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Reprobado</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No hay resultados aún</h5>
+                <p class="text-muted">Ningún alumno ha realizado este examen todavía.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Acciones -->
+    <div class="mt-4 d-flex gap-2">
+        <a href="{% url 'actividades:lista_examenes_profesor' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Volver a la lista
+        </a>
+        <a href="{% url 'actividades:editar_examen' examen.id %}" class="btn btn-warning">
+            <i class="fas fa-edit me-2"></i>Editar Examen
+        </a>
+        <button onclick="window.print()" class="btn btn-outline-primary">
+            <i class="fas fa-print me-2"></i>Imprimir Resultados
+        </button>
+    </div>
+</div>
+{% endblock %}

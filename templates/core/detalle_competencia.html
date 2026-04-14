@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ competencia.nombre }} - MathEduca{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:dashboard_principal' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'core:lista_competencias' %}">Mis Competencias</a></li>
+                    <li class="breadcrumb-item active">{{ competencia.nombre }}</li>
+                </ol>
+            </nav>
+
+            <!-- Encabezado -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="display-5 fw-bold mb-2" style="color: {{ competencia.color|default:'#4e73df' }};">
+                        <i class="{{ competencia.icono|default:'fas fa-bullseye' }} me-3"></i>
+                        {{ competencia.nombre }}
+                    </h1>
+                    <div class="d-flex gap-3 flex-wrap">
+                        <span class="badge bg-primary">{{ competencia.get_nivel_display }}</span>
+                        <span class="badge bg-info">{{ competencia.get_area_display }}</span>
+                        <span class="badge bg-secondary">{{ competencia.get_nivel_dificultad_display }}</span>
+                        <span class="text-muted">
+                            <i class="fas fa-barcode me-1"></i>{{ competencia.codigo }}
+                        </span>
+                        {% if competencia.activa %}
+                            <span class="badge bg-success">
+                                <i class="fas fa-check-circle me-1"></i>Activa
+                            </span>
+                        {% else %}
+                            <span class="badge bg-secondary">
+                                <i class="fas fa-ban me-1"></i>Inactiva
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if user.tipo_usuario == 'profesor' and competencia.creada_por == user %}
+                <div>
+                    <a href="{% url 'core:editar_competencia' competencia.id %}" class="btn btn-warning">
+                        <i class="fas fa-edit me-2"></i>Editar
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="row">
+                <!-- Información principal -->
+                <div class="col-lg-8">
+                    <!-- Descripción -->
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header text-white" style="background-color: {{ competencia.color|default:'#4e73df' }};">
+                            <h5 class="mb-0">
+                                <i class="fas fa-align-left me-2"></i>Descripción
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="lead">{{ competencia.descripcion }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Objetivos de aprendizaje -->
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-graduation-cap me-2"></i>Información de la Competencia
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <ul class="list-unstyled">
+                                        <li class="mb-3">
+                                            <i class="fas fa-layer-group me-2 text-primary"></i>
+                                            <strong>Nivel educativo:</strong> {{ competencia.get_nivel_display }}
+                                        </li>
+                                        <li class="mb-3">
+                                            <i class="fas fa-bookmark me-2 text-primary"></i>
+                                            <strong>Área:</strong> {{ competencia.get_area_display }}
+                                        </li>
+                                        <li class="mb-3">
+                                            <i class="fas fa-chart-line me-2 text-primary"></i>
+                                            <strong>Dificultad:</strong> {{ competencia.get_nivel_dificultad_display }}
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <ul class="list-unstyled">
+                                        {% if competencia.padre %}
+                                        <li class="mb-3">
+                                            <i class="fas fa-sitemap me-2 text-primary"></i>
+                                            <strong>Competencia Padre:</strong>
+                                            <a href="{% url 'core:detalle_competencia' competencia.padre.id %}">
+                                                {{ competencia.padre.nombre }}
+                                            </a>
+                                        </li>
+                                        {% endif %}
+                                        <li class="mb-3">
+                                            <i class="fas fa-sort me-2 text-primary"></i>
+                                            <strong>Orden:</strong> {{ competencia.orden|default:0 }}
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cursos asociados -->
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-book me-2"></i>Cursos que usan esta competencia
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% with cursos=competencia.get_cursos_relacionados %}
+                                {% if cursos %}
+                                    <div class="row">
+                                        {% for curso in cursos %}
+                                        <div class="col-md-6 mb-3">
+                                            <div class="border rounded p-3">
+                                                <h6 class="mb-1">
+                                                    <i class="fas fa-graduation-cap text-success me-2"></i>
+                                                    {{ curso.nombre }}
+                                                </h6>
+                                                <small class="text-muted">{{ curso.get_nivel_display }}</small>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <div class="text-center py-4">
+                                        <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">Esta competencia aún no está asociada a ningún curso.</p>
+                                    </div>
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="col-lg-4">
+                    <!-- Información general -->
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg-secondary text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-info-circle me-2"></i>Información General
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled">
+                                <li class="mb-3">
+                                    <i class="fas fa-user me-2 text-primary"></i>
+                                    <strong>Creada por:</strong><br>
+                                    <span class="ms-4">{{ competencia.creada_por.get_full_name|default:competencia.creada_por.username }}</span>
+                                </li>
+                                <li class="mb-3">
+                                    <i class="fas fa-calendar me-2 text-primary"></i>
+                                    <strong>Fecha de creación:</strong><br>
+                                    <span class="ms-4">{{ competencia.fecha_creacion|date:"d/m/Y H:i" }}</span>
+                                </li>
+                                {% if competencia.fecha_actualizacion %}
+                                <li class="mb-3">
+                                    <i class="fas fa-clock me-2 text-primary"></i>
+                                    <strong>Última actualización:</strong><br>
+                                    <span class="ms-4">{{ competencia.fecha_actualizacion|date:"d/m/Y H:i" }}</span>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Subcompetencias -->
+                    {% if competencia.subcompetencias.exists %}
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header text-white" style="background-color: {{ competencia.color|default:'#f6c23e' }};">
+                            <h5 class="mb-0">
+                                <i class="fas fa-sitemap me-2"></i>Subcompetencias
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group">
+                                {% for sub in competencia.subcompetencias.all %}
+                                <a href="{% url 'core:detalle_competencia' sub.id %}" class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">
+                                            <i class="{{ sub.icono|default:'fas fa-bullseye' }} me-2" style="color: {{ sub.color }};"></i>
+                                            {{ sub.nombre }}
+                                        </h6>
+                                        <small>{{ sub.codigo }}</small>
+                                    </div>
+                                    <p class="mb-1 small text-muted">{{ sub.descripcion|truncatewords:10 }}</p>
+                                    <small>
+                                        {% if sub.activa %}
+                                            <span class="badge bg-success">Activa</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Inactiva</span>
+                                        {% endif %}
+                                    </small>
+                                </a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Estadísticas -->
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-chart-bar me-2"></i>Estadísticas
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-6 mb-3">
+                                    <div class="border rounded p-3">
+                                        <i class="fas fa-sitemap fa-2x text-primary mb-2"></i>
+                                        <h4>{{ competencia.subcompetencias.count }}</h4>
+                                        <small class="text-muted">Subcompetencias</small>
+                                    </div>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <div class="border rounded p-3">
+                                        <i class="fas fa-book fa-2x text-success mb-2"></i>
+                                        <h4>{{ competencia.get_total_cursos }}</h4>
+                                        <small class="text-muted">Cursos</small>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="border rounded p-3">
+                                        <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                                        <h4>{{ competencia.get_nivel_dificultad_display|slice:":1" }}</h4>
+                                        <small class="text-muted">Dificultad</small>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="border rounded p-3">
+                                        <i class="fas fa-layer-group fa-2x text-info mb-2"></i>
+                                        <h4>{{ competencia.nivel_jerarquico }}</h4>
+                                        <small class="text-muted">Nivel Jerárquico</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

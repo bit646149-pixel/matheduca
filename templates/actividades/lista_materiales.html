@@ -1,0 +1,427 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}{{ titulo }} - MathEduca{% endblock %}
+
+{% block contenido %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard_actividades' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ titulo }}</li>
+                </ol>
+            </nav>
+            <h1 class="display-5 mb-3">
+                <i class="fas fa-book text-primary me-2"></i>{{ titulo }}
+            </h1>
+            
+            <!-- Botones de acción -->
+            <div class="d-flex justify-content-between align-items-center">
+                <p class="lead text-muted mb-0">
+                    {% if es_profesor %}
+                    Materiales didácticos que has creado para tus cursos
+                    {% else %}
+                    Materiales didácticos disponibles en tus cursos
+                    {% endif %}
+                </p>
+                
+                {% if es_profesor %}
+                <div>
+                    <a href="{% url 'crear_material' %}" class="btn btn-primary">
+                        <i class="fas fa-plus-circle me-2"></i>Crear Material
+                    </a>
+                     
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros y búsqueda -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <form method="get" class="row g-2">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" class="form-control" placeholder="Buscar materiales..." 
+                               name="q" value="{{ request.GET.q|default:'' }}">
+                        <button class="btn btn-primary" type="submit">Buscar</button>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="tipo">
+                        <option value="">Todos los tipos</option>
+                        <option value="apuntes" {% if request.GET.tipo == 'apuntes' %}selected{% endif %}>Apuntes</option>
+                        <option value="ejercicios" {% if request.GET.tipo == 'ejercicios' %}selected{% endif %}>Ejercicios</option>
+                        <option value="examen" {% if request.GET.tipo == 'examen' %}selected{% endif %}>Exámenes</option>
+                        <option value="presentacion" {% if request.GET.tipo == 'presentacion' %}selected{% endif %}>Presentaciones</option>
+                        <option value="video" {% if request.GET.tipo == 'video' %}selected{% endif %}>Videos</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="nivel">
+                        <option value="">Todos los niveles</option>
+                        <option value="basico" {% if request.GET.nivel == 'basico' %}selected{% endif %}>Básico</option>
+                        <option value="intermedio" {% if request.GET.nivel == 'intermedio' %}selected{% endif %}>Intermedio</option>
+                        <option value="avanzado" {% if request.GET.nivel == 'avanzado' %}selected{% endif %}>Avanzado</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+        <div class="col-md-4 text-end">
+            <div class="btn-group">
+                <button class="btn btn-outline-secondary active" data-view="grid">
+                    <i class="fas fa-th-large"></i>
+                </button>
+                <button class="btn btn-outline-secondary" data-view="list">
+                    <i class="fas fa-list"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mensajes -->
+    {% if messages %}
+    <div class="row mb-4">
+        <div class="col">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Lista de materiales -->
+    {% if materiales %}
+    <div class="row" id="materiales-grid">
+        {% for material in materiales %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card h-100 shadow-sm border-0">
+                <!-- Cabecera con icono según tipo -->
+                <div class="card-header bg-gradient-{% if material.tipo == 'apuntes' %}primary{% elif material.tipo == 'ejercicios' %}success{% elif material.tipo == 'examen' %}danger{% elif material.tipo == 'video' %}info{% else %}secondary{% endif %} text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="fas fa-{% if material.tipo == 'apuntes' %}file-alt{% elif material.tipo == 'ejercicios' %}tasks{% elif material.tipo == 'examen' %}clipboard-check{% elif material.tipo == 'video' %}video{% elif material.tipo == 'presentacion' %}presentation{% else %}file{% endif %} me-2"></i>
+                            <strong>{{ material.get_tipo_display }}</strong>
+                        </div>
+                        <span class="badge bg-light text-dark">{{ material.get_nivel_display }}</span>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <h5 class="card-title text-truncate" title="{{ material.titulo }}">
+                        {{ material.titulo }}
+                    </h5>
+                    
+                    <p class="card-text text-muted small mb-2">
+                        {{ material.descripcion|truncatechars:100 }}
+                    </p>
+                    
+                    <!-- Información del curso -->
+                    {% if material.curso %}
+                    <div class="mb-3">
+                        <span class="badge bg-secondary">
+                            <i class="fas fa-graduation-cap me-1"></i> {{ material.curso.nombre|truncatechars:20 }}
+                        </span>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Archivo adjunto -->
+                    {% if material.archivo %}
+                    <div class="mb-3">
+                        <i class="fas fa-paperclip text-muted me-1"></i>
+                        <small class="text-muted">{{ material.archivo.name|slice:"-20:" }}</small>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Información del autor -->
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-user me-1"></i>
+                            {{ material.autor.get_full_name|default:material.autor.username }}
+                        </small>
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>
+                            {{ material.fecha_creacion|date:"d/m/Y" }}
+                        </small>
+                    </div>
+                </div>
+                
+                <div class="card-footer bg-transparent border-top-0">
+                    <div class="d-flex justify-content-between">
+                        <a href="#" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#materialModal{{ material.id }}">
+                            <i class="fas fa-eye me-1"></i> Ver
+                        </a>
+                        {% if es_profesor and material.autor == request.user %}
+                        <div class="btn-group">
+                            <a href="#" class="btn btn-sm btn-outline-secondary">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="#" class="btn btn-sm btn-outline-danger">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal para ver material -->
+        <div class="modal fade" id="materialModal{{ material.id }}" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header bg-gradient-{% if material.tipo == 'apuntes' %}primary{% elif material.tipo == 'ejercicios' %}success{% elif material.tipo == 'examen' %}danger{% elif material.tipo == 'video' %}info{% else %}secondary{% endif %} text-white">
+                        <h5 class="modal-title">
+                            <i class="fas fa-{% if material.tipo == 'apuntes' %}file-alt{% elif material.tipo == 'ejercicios' %}tasks{% elif material.tipo == 'examen' %}clipboard-check{% elif material.tipo == 'video' %}video{% elif material.tipo == 'presentacion' %}presentation{% else %}file{% endif %} me-2"></i>
+                            {{ material.titulo }}
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <p><strong>Tipo:</strong> {{ material.get_tipo_display }}</p>
+                                <p><strong>Nivel:</strong> {{ material.get_nivel_display }}</p>
+                                {% if material.curso %}
+                                <p><strong>Curso:</strong> {{ material.curso.nombre }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Autor:</strong> {{ material.autor.get_full_name|default:material.autor.username }}</p>
+                                <p><strong>Fecha creación:</strong> {{ material.fecha_creacion|date:"d/m/Y H:i" }}</p>
+                                <p><strong>Última actualización:</strong> {{ material.fecha_actualizacion|date:"d/m/Y H:i" }}</p>
+                            </div>
+                        </div>
+                        
+                        <h6>Descripción:</h6>
+                        <p class="mb-3">{{ material.descripcion }}</p>
+                        
+                        <h6>Contenido:</h6>
+                        <div class="border rounded p-3 bg-light mb-3">
+                            {{ material.contenido|linebreaks }}
+                        </div>
+                        
+                        {% if material.archivo %}
+                        <div class="mb-3">
+                            <h6>Archivo adjunto:</h6>
+                            <a href="{{ material.archivo.url }}" class="btn btn-outline-primary btn-sm" target="_blank">
+                                <i class="fas fa-download me-1"></i> Descargar {{ material.archivo.name|slice:"-20:" }}
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                        {% if material.archivo %}
+                        <a href="{{ material.archivo.url }}" class="btn btn-primary" target="_blank">
+                            <i class="fas fa-download me-1"></i> Descargar
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Vista lista (oculta inicialmente) -->
+    <div class="row d-none" id="materiales-list">
+        <div class="col">
+            <div class="list-group">
+                {% for material in materiales %}
+                <div class="list-group-item list-group-item-action">
+                    <div class="d-flex w-100 justify-content-between">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-{% if material.tipo == 'apuntes' %}file-alt{% elif material.tipo == 'ejercicios' %}tasks{% elif material.tipo == 'examen' %}clipboard-check{% elif material.tipo == 'video' %}video{% elif material.tipo == 'presentacion' %}presentation{% else %}file{% endif %} me-3 text-primary"></i>
+                            <div>
+                                <h5 class="mb-1">{{ material.titulo }}</h5>
+                                <p class="mb-1 text-muted small">{{ material.descripcion|truncatechars:150 }}</p>
+                                <div class="mt-1">
+                                    <span class="badge bg-secondary me-2">{{ material.get_tipo_display }}</span>
+                                    <span class="badge bg-light text-dark">{{ material.get_nivel_display }}</span>
+                                    {% if material.curso %}
+                                    <span class="badge bg-info">{{ material.curso.nombre|truncatechars:20 }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <small class="text-muted">{{ material.fecha_creacion|date:"d/m/Y" }}</small>
+                            <div class="mt-2">
+                                <a href="#" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#materialModal{{ material.id }}">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                {% if es_profesor and material.autor == request.user %}
+                                <a href="#" class="btn btn-sm btn-outline-secondary">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Paginación -->
+    {% if materiales.has_other_pages %}
+    <div class="row mt-4">
+        <div class="col">
+            <nav aria-label="Paginación de materiales">
+                <ul class="pagination justify-content-center">
+                    {% if materiales.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ materiales.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.tipo %}&tipo={{ request.GET.tipo }}{% endif %}{% if request.GET.nivel %}&nivel={{ request.GET.nivel }}{% endif %}">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for num in materiales.paginator.page_range %}
+                        {% if materiales.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                        {% elif num > materiales.number|add:'-3' and num < materiales.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.tipo %}&tipo={{ request.GET.tipo }}{% endif %}{% if request.GET.nivel %}&nivel={{ request.GET.nivel }}{% endif %}">
+                                {{ num }}
+                            </a>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if materiales.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ materiales.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.tipo %}&tipo={{ request.GET.tipo }}{% endif %}{% if request.GET.nivel %}&nivel={{ request.GET.nivel }}{% endif %}">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- Sin materiales -->
+    <div class="row">
+        <div class="col">
+            <div class="card text-center py-5 border-0 shadow">
+                <div class="card-body">
+                    <i class="fas fa-book-open fa-4x text-muted mb-4"></i>
+                    <h3 class="text-muted mb-3">No hay materiales disponibles</h3>
+                    <p class="text-muted mb-4">
+                        {% if es_profesor %}
+                        Aún no has creado ningún material didáctico.
+                        {% else %}
+                        No hay materiales disponibles en tus cursos actualmente.
+                        {% endif %}
+                    </p>
+                    {% if es_profesor %}
+                    <a href="{% url 'crear_material' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus-circle me-2"></i>Crear Primer Material
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- JavaScript para interactividad -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Cambiar entre vista grid y lista
+    const gridBtn = document.querySelector('[data-view="grid"]');
+    const listBtn = document.querySelector('[data-view="list"]');
+    const gridView = document.getElementById('materiales-grid');
+    const listView = document.getElementById('materiales-list');
+    
+    gridBtn.addEventListener('click', function() {
+        gridBtn.classList.add('active');
+        listBtn.classList.remove('active');
+        gridView.classList.remove('d-none');
+        listView.classList.add('d-none');
+    });
+    
+    listBtn.addEventListener('click', function() {
+        listBtn.classList.add('active');
+        gridBtn.classList.remove('active');
+        listView.classList.remove('d-none');
+        gridView.classList.add('d-none');
+    });
+    
+    // Auto-enfocar campo de búsqueda
+    const searchInput = document.querySelector('input[name="q"]');
+    if (searchInput && !searchInput.value) {
+        searchInput.focus();
+    }
+    
+    // Confirmación para eliminar
+    document.querySelectorAll('.btn-outline-danger').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const materialTitle = this.closest('.card').querySelector('.card-title').textContent;
+            if (confirm(`¿Estás seguro de que quieres eliminar "${materialTitle.trim()}"?`)) {
+                // Aquí iría la acción de eliminar
+                alert('Funcionalidad de eliminar aún no implementada');
+            }
+        });
+    });
+});
+</script>
+
+<style>
+.card {
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.badge {
+    font-size: 0.75rem;
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.bg-gradient-success {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+
+.bg-gradient-danger {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.bg-gradient-info {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.bg-gradient-secondary {
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+}
+
+.list-group-item:hover {
+    background-color: #f8f9fa;
+}
+</style>
+{% endblock %}

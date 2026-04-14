@@ -1,0 +1,721 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 fw-bold text-primary">
+                <i class="fas fa-file-alt me-2"></i>Exámenes
+            </h1>
+            <p class="text-muted mb-0">
+                {% if user.tipo_usuario == 'profesor' %}
+                    Gestiona los exámenes de tus cursos
+                {% else %}
+                    Exámenes disponibles para realizar
+                {% endif %}
+            </p>
+        </div>
+        
+        {% if user.tipo_usuario == 'profesor' %}
+        <div>
+            <a href="{% url 'actividades:crear_examen' %}" class="btn btn-primary">
+                <i class="fas fa-plus-circle me-2"></i>Crear Nuevo Examen
+            </a>
+            <button class="btn btn-outline-info ms-2" data-bs-toggle="modal" data-bs-target="#modalFiltros">
+                <i class="fas fa-filter me-2"></i>Filtrar
+            </button>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Filtros rápidos -->
+    <div class="row mb-4">
+        <div class="col">
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-outline-primary active" data-filter="todos">
+                    Todos <span class="badge bg-primary ms-1">{{ examenes|length }}</span>
+                </button>
+                <button type="button" class="btn btn-outline-success" data-filter="disponibles">
+                    Disponibles <span class="badge bg-success ms-1" id="contador-disponibles">0</span>
+                </button>
+                <button type="button" class="btn btn-outline-warning" data-filter="proximos">
+                    Próximos <span class="badge bg-warning ms-1" id="contador-proximos">0</span>
+                </button>
+                <button type="button" class="btn btn-outline-info" data-filter="completados">
+                    Completados <span class="badge bg-info ms-1" id="contador-completados">0</span>
+                </button>
+                {% if user.tipo_usuario == 'profesor' %}
+                <button type="button" class="btn btn-outline-secondary" data-filter="finalizados">
+                    Finalizados <span class="badge bg-secondary ms-1" id="contador-finalizados">0</span>
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tabla de exámenes -->
+    <div class="card shadow">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" id="tablaExamenes">
+                    <thead class="table-light">
+                        <tr>
+                            <th width="30%">Examen</th>
+                            <th>Curso</th>
+                            <th>Estado</th>
+                            <th>Fecha/Hora</th>
+                            <th>Duración</th>
+                            <th>Intentos</th>
+                            {% if user.tipo_usuario == 'alumno' %}
+                            <th>Mejor Calificación</th>
+                            {% endif %}
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for examen in examenes %}
+                        <tr class="examen-item" data-estado="{{ examen.estado_actual }}" data-fecha="{{ examen.fecha_inicio.isoformat }}" data-curso="{{ examen.curso.id }}">
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="symbol symbol-50px me-3">
+                                        <span class="symbol-label bg-light-{{ examen.estado_color }}">
+                                            <i class="fas fa-file-alt fs-2 text-{{ examen.estado_color }}"></i>
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <a href="#" class="text-dark fw-bold text-hover-primary mb-1 fs-6">
+                                            {{ examen.titulo }}
+                                        </a>
+                                        <span class="text-muted d-block fs-7">
+                                            {{ examen.descripcion|truncatechars:60 }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge badge-light-primary">{{ examen.curso.nombre }}</span>
+                            </td>
+                            <td>
+                                {% if examen.estado_actual == 'disponible' %}
+                                <span class="badge badge-light-success">
+                                    <i class="fas fa-play-circle me-1"></i> Disponible
+                                </span>
+                                {% elif examen.estado_actual == 'proximo' %}
+                                <span class="badge badge-light-warning">
+                                    <i class="fas fa-clock me-1"></i> Próximo
+                                </span>
+                                {% elif examen.estado_actual == 'finalizado' %}
+                                <span class="badge badge-light-secondary">
+                                    <i class="fas fa-check-circle me-1"></i> Finalizado
+                                </span>
+                                {% elif examen.estado_actual == 'completado' %}
+                                <span class="badge badge-light-info">
+                                    <i class="fas fa-flag-checkered me-1"></i> Completado
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex flex-column">
+                                    <span class="fw-bold">{{ examen.fecha_inicio|date:"d/m/Y" }}</span>
+                                    <span class="text-muted">{{ examen.fecha_inicio|time:"H:i" }} - {{ examen.fecha_fin|time:"H:i" }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge badge-light-dark">
+                                    {{ examen.duracion_minutos }} min
+                                </span>
+                            </td>
+                            <td>
+                                {% if user.tipo_usuario == 'alumno' %}
+                                <div class="d-flex align-items-center">
+                                    <div class="progress w-100px me-2" style="height: 6px;">
+                                        {% with porcentaje=examen.porcentaje_intentos|default:0 %}
+                                        <div class="progress-bar bg-{{ examen.color_intentos|default:'warning' }}" 
+                                             style="width: {{ porcentaje }}%">
+                                        </div>
+                                        {% endwith %}
+                                    </div>
+                                    <span class="fw-bold">
+                                        {{ examen.intentos_realizados|default:0 }}/{{ examen.intentos_permitidos }}
+                                    </span>
+                                </div>
+                                {% else %}
+                                <span class="badge badge-light-primary">
+                                    {{ examen.intentos_permitidos }} intentos
+                                </span>
+                                {% endif %}
+                            </td>
+                            {% if user.tipo_usuario == 'alumno' %}
+                            <td>
+                                {% if examen.mejor_calificacion %}
+                                <span class="badge badge-light-success fs-7">
+                                    {{ examen.mejor_calificacion|floatformat:1 }}/20
+                                </span>
+                                {% else %}
+                                <span class="text-muted fs-7">Sin calificar</span>
+                                {% endif %}
+                             </td>
+                            {% endif %}
+                            <td class="text-end">
+                                <div class="btn-group" role="group">
+                                    {% if user.tipo_usuario == 'profesor' %}
+                                    <a href="{% url 'actividades:editar_examen' examen.id %}" 
+                                       class="btn btn-sm btn-icon btn-light-warning" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{% url 'actividades:resultados_examen' examen.id %}" 
+                                       class="btn btn-sm btn-icon btn-light-info" title="Resultados">
+                                        <i class="fas fa-chart-bar"></i>
+                                    </a>
+                                    <button class="btn btn-sm btn-icon btn-light-danger" 
+                                            onclick="confirmarEliminar({{ examen.id }})" title="Eliminar">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                    {% else %}
+                                    {% if examen.estado_actual == 'disponible' %}
+                                    <a href="{% url 'actividades:realizar_examen' examen.id %}" 
+                                       class="btn btn-sm btn-success">
+                                        <i class="fas fa-play me-1"></i> Realizar
+                                    </a>
+                                    {% elif examen.estado_actual == 'proximo' %}
+                                    <button class="btn btn-sm btn-warning" disabled>
+                                        <i class="fas fa-clock me-1"></i> Próximo
+                                    </button>
+                                    {% elif examen.estado_actual == 'completado' %}
+                                    <a href="{% url 'actividades:ver_resultado' examen.id %}" 
+                                       class="btn btn-sm btn-info">
+                                        <i class="fas fa-eye me-1"></i> Ver Resultado
+                                    </a>
+                                    {% else %}
+                                    <button class="btn btn-sm btn-secondary" disabled>
+                                        <i class="fas fa-times me-1"></i> No disponible
+                                    </button>
+                                    {% endif %}
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="{% if user.tipo_usuario == 'alumno' %}8{% else %}7{% endif %}" class="text-center py-5">
+                                <div class="text-center">
+                                    <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                                    <h5 class="text-muted">No hay exámenes disponibles</h5>
+                                    {% if user.tipo_usuario == 'profesor' %}
+                                    <p class="text-muted">Crea tu primer examen para empezar</p>
+                                    <a href="{% url 'actividades:crear_examen' %}" class="btn btn-primary mt-2">
+                                        <i class="fas fa-plus-circle me-2"></i>Crear Examen
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Estadísticas -->
+    <div class="row mt-4">
+        {% if user.tipo_usuario == 'alumno' %}
+        <div class="col-md-4">
+            <div class="card bg-gradient-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white opacity-75">Exámenes Realizados</h6>
+                            <h3 class="text-white fw-bold">{{ estadisticas.realizados|default:0 }}</h3>
+                        </div>
+                        <i class="fas fa-flag-checkered fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-gradient-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white opacity-75">Promedio General</h6>
+                            <h3 class="text-white fw-bold">{{ estadisticas.promedio|default:"0.0"|floatformat:1 }}/20</h3>
+                        </div>
+                        <i class="fas fa-chart-line fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-gradient-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white opacity-75">Próximos Exámenes</h6>
+                            <h3 class="text-white fw-bold">{{ estadisticas.proximos|default:0 }}</h3>
+                        </div>
+                        <i class="fas fa-calendar-alt fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-md-3">
+            <div class="card bg-gradient-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white opacity-75">Total Exámenes</h6>
+                            <h3 class="text-white fw-bold">{{ estadisticas.total|default:0 }}</h3>
+                        </div>
+                        <i class="fas fa-file-alt fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-gradient-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white opacity-75">Activos</h6>
+                            <h3 class="text-white fw-bold">{{ estadisticas.activos|default:0 }}</h3>
+                        </div>
+                        <i class="fas fa-play-circle fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-gradient-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white opacity-75">Programados</h6>
+                            <h3 class="text-white fw-bold">{{ estadisticas.programados|default:0 }}</h3>
+                        </div>
+                        <i class="fas fa-clock fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-gradient-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white opacity-75">Completados</h6>
+                            <h3 class="text-white fw-bold">{{ estadisticas.completados|default:0 }}</h3>
+                        </div>
+                        <i class="fas fa-check-circle fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Calendario de exámenes -->
+    <div class="card shadow mt-4">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-calendar-alt me-2"></i>Calendario de Exámenes
+            </h5>
+        </div>
+        <div class="card-body">
+            <div id="calendarioExamenes" style="height: 400px;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de filtros avanzados -->
+<div class="modal fade" id="modalFiltros" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-filter me-2"></i>Filtrar Exámenes
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formFiltros">
+                    <div class="mb-3">
+                        <label class="form-label">Por curso:</label>
+                        <select class="form-select" id="filtroCurso">
+                            <option value="">Todos los cursos</option>
+                            {% for curso in cursos %}
+                            <option value="{{ curso.id }}">{{ curso.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Por estado:</label>
+                        <select class="form-select" id="filtroEstado">
+                            <option value="">Todos los estados</option>
+                            <option value="disponible">Disponibles</option>
+                            <option value="proximo">Próximos</option>
+                            <option value="finalizado">Finalizados</option>
+                            <option value="completado">Completados</option>
+                        </select>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Desde:</label>
+                            <input type="date" class="form-control" id="filtroDesde">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Hasta:</label>
+                            <input type="date" class="form-control" id="filtroHasta">
+                        </div>
+                    </div>
+                    
+                    {% if user.tipo_usuario == 'profesor' %}
+                    <div class="mb-3">
+                        <label class="form-label">Ordenar por:</label>
+                        <select class="form-select" id="filtroOrden">
+                            <option value="fecha_asc">Fecha (Más antiguo primero)</option>
+                            <option value="fecha_desc" selected>Fecha (Más reciente primero)</option>
+                            <option value="titulo_asc">Título (A-Z)</option>
+                            <option value="titulo_desc">Título (Z-A)</option>
+                        </select>
+                    </div>
+                    {% endif %}
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cancelar
+                </button>
+                <button type="button" class="btn btn-primary" id="btnAplicarFiltros">
+                    Aplicar Filtros
+                </button>
+                <button type="button" class="btn btn-outline-danger" id="btnLimpiarFiltros">
+                    Limpiar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal confirmación eliminación -->
+<div class="modal fade" id="modalConfirmarEliminar" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Confirmar Eliminación
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>¿Estás seguro de que quieres eliminar este examen?</p>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    Esta acción no se puede deshacer. Se eliminarán todos los resultados asociados.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cancelar
+                </button>
+                <button type="button" class="btn btn-danger" id="btnConfirmarEliminar">
+                    Sí, eliminar examen
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Inicializar contadores
+    actualizarContadores();
+    
+    // Configurar filtros rápidos
+    document.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Activar botón seleccionado
+            document.querySelectorAll('[data-filter]').forEach(b => {
+                b.classList.remove('active');
+            });
+            this.classList.add('active');
+            
+            const filtro = this.dataset.filter;
+            filtrarExamenes(filtro);
+        });
+    });
+    
+    // Inicializar calendario
+    const calendarEl = document.getElementById('calendarioExamenes');
+    if (calendarEl) {
+        const calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            locale: 'es',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+            events: [
+                {% for examen in examenes %}
+                {
+                    title: '{{ examen.titulo }} - {{ examen.curso.nombre }}',
+                    start: '{{ examen.fecha_inicio.isoformat }}',
+                    end: '{{ examen.fecha_fin.isoformat }}',
+                    color: '{{ examen.estado_color }}',
+                    extendedProps: {
+                        estado: '{{ examen.estado_actual }}',
+                        duracion: {{ examen.duracion_minutos }},
+                        url: '{% if user.tipo_usuario == "alumno" %}{% url "actividades:realizar_examen" examen.id %}{% else %}{% url "actividades:editar_examen" examen.id %}{% endif %}'
+                    }
+                },
+                {% endfor %}
+            ],
+            eventClick: function(info) {
+                if (info.event.extendedProps.estado === 'disponible' || 
+                    info.event.extendedProps.estado === 'proximo') {
+                    window.location.href = info.event.extendedProps.url;
+                }
+            }
+        });
+        calendar.render();
+    }
+    
+    // Función para actualizar contadores
+    function actualizarContadores() {
+        const examenes = document.querySelectorAll('.examen-item');
+        let disponibles = 0, proximos = 0, completados = 0, finalizados = 0;
+        
+        examenes.forEach(examen => {
+            const estado = examen.dataset.estado;
+            if (estado === 'disponible') disponibles++;
+            if (estado === 'proximo') proximos++;
+            if (estado === 'completado') completados++;
+            if (estado === 'finalizado') finalizados++;
+        });
+        
+        document.getElementById('contador-disponibles').textContent = disponibles;
+        document.getElementById('contador-proximos').textContent = proximos;
+        document.getElementById('contador-completados').textContent = completados;
+        if (document.getElementById('contador-finalizados')) {
+            document.getElementById('contador-finalizados').textContent = finalizados;
+        }
+    }
+    
+    // Función para filtrar exámenes
+    function filtrarExamenes(filtro) {
+        const examenes = document.querySelectorAll('.examen-item');
+        
+        examenes.forEach(examen => {
+            let mostrar = true;
+            
+            switch(filtro) {
+                case 'disponibles':
+                    mostrar = examen.dataset.estado === 'disponible';
+                    break;
+                case 'proximos':
+                    mostrar = examen.dataset.estado === 'proximo';
+                    break;
+                case 'completados':
+                    mostrar = examen.dataset.estado === 'completado';
+                    break;
+                case 'finalizados':
+                    mostrar = examen.dataset.estado === 'finalizado';
+                    break;
+                case 'todos':
+                default:
+                    mostrar = true;
+            }
+            
+            examen.style.display = mostrar ? '' : 'none';
+        });
+    }
+    
+    // Configurar modal de eliminación
+    let examenAEliminar = null;
+    const modalConfirmar = new bootstrap.Modal(document.getElementById('modalConfirmarEliminar'));
+    
+    window.confirmarEliminar = function(id) {
+        examenAEliminar = id;
+        modalConfirmar.show();
+    };
+    
+    document.getElementById('btnConfirmarEliminar').addEventListener('click', function() {
+        if (examenAEliminar) {
+            fetch(`/actividades/examenes/eliminar/${examenAEliminar}/`, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error al eliminar el examen');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error de conexión');
+            });
+        }
+    });
+    
+    // Configurar filtros avanzados
+    const modalFiltros = new bootstrap.Modal(document.getElementById('modalFiltros'));
+    document.getElementById('btnAplicarFiltros').addEventListener('click', function() {
+        aplicarFiltrosAvanzados();
+        modalFiltros.hide();
+    });
+    
+    document.getElementById('btnLimpiarFiltros').addEventListener('click', function() {
+        document.getElementById('formFiltros').reset();
+        aplicarFiltrosAvanzados();
+    });
+    
+    function aplicarFiltrosAvanzados() {
+        const curso = document.getElementById('filtroCurso').value;
+        const estado = document.getElementById('filtroEstado').value;
+        const desde = document.getElementById('filtroDesde').value;
+        const hasta = document.getElementById('filtroHasta').value;
+        
+        const examenes = document.querySelectorAll('.examen-item');
+        
+        examenes.forEach(examen => {
+            let mostrar = true;
+            const fechaExamen = new Date(examen.dataset.fecha);
+            
+            if (curso && examen.dataset.curso !== curso) {
+                mostrar = false;
+            }
+            
+            if (estado && examen.dataset.estado !== estado) {
+                mostrar = false;
+            }
+            
+            if (desde) {
+                const fechaDesde = new Date(desde);
+                if (fechaExamen < fechaDesde) mostrar = false;
+            }
+            
+            if (hasta) {
+                const fechaHasta = new Date(hasta);
+                if (fechaExamen > fechaHasta) mostrar = false;
+            }
+            
+            examen.style.display = mostrar ? '' : 'none';
+        });
+    }
+    
+    // Notificaciones para exámenes próximos
+    function verificarExamenesProximos() {
+        const examenesProximos = document.querySelectorAll('.examen-item[data-estado="proximo"]');
+        
+        examenesProximos.forEach(examen => {
+            const fechaInicio = new Date(examen.dataset.fecha);
+            const ahora = new Date();
+            const diferenciaHoras = (fechaInicio - ahora) / (1000 * 60 * 60);
+            
+            if (diferenciaHoras > 0 && diferenciaHoras < 24) {
+                mostrarNotificacionExamen(examen);
+            }
+        });
+    }
+    
+    function mostrarNotificacionExamen(examen) {
+        const titulo = examen.querySelector('a').textContent;
+        
+        if (Notification.permission === 'granted') {
+            new Notification('Examen Próximo', {
+                body: `${titulo} comienza pronto`,
+                icon: '/static/img/examen-icon.png'
+            });
+        } else if (Notification.permission !== 'denied') {
+            Notification.requestPermission();
+        }
+    }
+    
+    // Configurar tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[title]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+
+<style>
+.symbol {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+}
+.badge-light-primary { background-color: #f1f8ff; color: #0366d6; }
+.badge-light-success { background-color: #d4edda; color: #155724; }
+.badge-light-warning { background-color: #fff3cd; color: #856404; }
+.badge-light-info { background-color: #d1ecf1; color: #0c5460; }
+.badge-light-danger { background-color: #f8d7da; color: #721c24; }
+.badge-light-dark { background-color: #d6d8d9; color: #1b1e21; }
+.badge-light-secondary { background-color: #e2e3e5; color: #383d41; }
+
+.bg-gradient-primary { background: linear-gradient(135deg, #4e73df 0%, #224abe 100%); }
+.bg-gradient-success { background: linear-gradient(135deg, #1cc88a 0%, #13855c 100%); }
+.bg-gradient-info { background: linear-gradient(135deg, #36b9cc 0%, #258391 100%); }
+.bg-gradient-warning { background: linear-gradient(135deg, #f6c23e 0%, #dda20a 100%); }
+
+.fc .fc-button-primary {
+    background-color: #4e73df;
+    border-color: #4e73df;
+}
+.fc .fc-button-primary:hover {
+    background-color: #2e59d9;
+    border-color: #2653d4;
+}
+.fc-event {
+    cursor: pointer;
+}
+.examen-item {
+    transition: all 0.3s ease;
+}
+.examen-item:hover {
+    background-color: #f8f9fa;
+    transform: translateX(5px);
+}
+.btn-icon {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+.progress {
+    border-radius: 10px;
+    background-color: #e9ecef;
+}
+.progress-bar {
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+.w-100px {
+    width: 100px;
+}
+.opacity-50 {
+    opacity: 0.5;
+}
+.text-white-50 {
+    color: rgba(255, 255, 255, 0.7);
+}
+</style>
+{% endblock %}

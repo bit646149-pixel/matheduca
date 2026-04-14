@@ -1,0 +1,1191 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Principal - MathEduca{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --success-gradient: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+        --warning-gradient: linear-gradient(135deg, #fad961 0%, #f76b1c 100%);
+        --info-gradient: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+        --danger-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    /* Animaciones */
+    @keyframes slideInUp {
+        from {
+            transform: translateY(30px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+    
+    .animate-slide-up {
+        animation: slideInUp 0.6s ease-out forwards;
+        opacity: 0;
+    }
+    
+    .animate-fade-in {
+        animation: fadeIn 1s ease-out forwards;
+        opacity: 0;
+    }
+    
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+    
+    /* Tarjetas de estadísticas */
+    .stat-card {
+        transition: all 0.3s ease;
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+    }
+    
+    .stat-card .card-body {
+        padding: 1.5rem;
+    }
+    
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover .stat-icon {
+        transform: scale(1.1) rotate(5deg);
+    }
+    
+    /* Tarjetas de cursos */
+    .curso-card {
+        border: none;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        height: 100%;
+    }
+    
+    .curso-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+    }
+    
+    .curso-card .card-header {
+        background: var(--primary-gradient);
+        color: white;
+        border: none;
+        padding: 1rem;
+    }
+    
+    /* Timeline de actividades */
+    .timeline-item {
+        position: relative;
+        padding-left: 30px;
+        margin-bottom: 20px;
+    }
+    
+    .timeline-item:before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: linear-gradient(to bottom, #667eea, #764ba2);
+        border-radius: 2px;
+    }
+    
+    .timeline-item:after {
+        content: '';
+        position: absolute;
+        left: -4px;
+        top: 0;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #667eea;
+        border: 2px solid white;
+    }
+    
+    .timeline-icon {
+        position: absolute;
+        left: -15px;
+        top: 0;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 0.9rem;
+        z-index: 1;
+    }
+    
+    /* Badges y etiquetas */
+    .badge-progreso {
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-weight: 500;
+        font-size: 0.8rem;
+    }
+    
+    /* Progress bars personalizadas */
+    .progress-custom {
+        height: 8px;
+        border-radius: 4px;
+        background-color: #e9ecef;
+        overflow: hidden;
+    }
+    
+    .progress-custom .progress-bar {
+        border-radius: 4px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .progress-custom .progress-bar:after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(90deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.1) 100%);
+        animation: shimmer 2s infinite;
+    }
+    
+    @keyframes shimmer {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+    
+    /* Sección de bienvenida */
+    .welcome-section {
+        background: var(--primary-gradient);
+        border-radius: 20px;
+        padding: 2rem;
+        color: white;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .welcome-section:before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+        animation: rotate 20s linear infinite;
+    }
+    
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    
+    /* Botones de acción */
+    .action-btn {
+        border-radius: 50px;
+        padding: 0.5rem 1.5rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        border: none;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    
+    .action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+    
+    .action-btn i {
+        margin-right: 0.5rem;
+    }
+    
+    /* Notificaciones */
+    .notification-alert {
+        border: none;
+        border-radius: 12px;
+        border-left: 4px solid;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        animation: slideInUp 0.5s ease-out;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .welcome-section {
+            padding: 1.5rem;
+        }
+        
+        .stat-card .card-body {
+            padding: 1rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <!-- Mensajes de Django -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show notification-alert" role="alert">
+                <div class="d-flex align-items-center">
+                    <i class="fas 
+                        {% if message.tags == 'success' %}fa-check-circle text-success
+                        {% elif message.tags == 'error' %}fa-exclamation-circle text-danger
+                        {% elif message.tags == 'warning' %}fa-exclamation-triangle text-warning
+                        {% else %}fa-info-circle text-info{% endif %} 
+                        me-3 fs-4"></i>
+                    <div>{{ message }}</div>
+                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <!-- Sección de Bienvenida Mejorada -->
+    <div class="welcome-section animate-slide-up">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold mb-3">
+                    {% if modo_alumno %}
+                        ¡Hola, {{ usuario.get_full_name|default:usuario.username }}! 👋
+                    {% elif modo_profesor %}
+                        Panel del Profesor 📚
+                    {% elif modo_institucion %}
+                        Panel Institucional 🏛️
+                    {% endif %}
+                </h1>
+                <p class="lead mb-4 opacity-90">
+                    {% if modo_alumno %}
+                        Aquí tienes todo tu progreso y actividades pendientes. 
+                        <span class="d-block mt-2 small opacity-75">
+                            <i class="fas fa-clock me-2"></i>{{ hora_actual|date:"l, d F Y - H:i" }}
+                        </span>
+                    {% elif modo_profesor %}
+                        Gestiona tus cursos, competencias y actividades de forma eficiente.
+                        <span class="d-block mt-2 small opacity-75">
+                            <i class="fas fa-clock me-2"></i>{{ hora_actual|date:"l, d F Y - H:i" }}
+                        </span>
+                    {% elif modo_institucion %}
+                        Estadísticas y gestión general de la institución.
+                        <span class="d-block mt-2 small opacity-75">
+                            <i class="fas fa-clock me-2"></i>{{ hora_actual|date:"l, d F Y - H:i" }}
+                        </span>
+                    {% endif %}
+                </p>
+            </div>
+            <div class="col-lg-4">
+                <div class="d-flex gap-2 justify-content-lg-end">
+                    <button type="button" class="action-btn btn btn-light" onclick="location.reload()">
+                        <i class="fas fa-sync-alt"></i>Actualizar
+                    </button>
+                    
+                    {% if modo_alumno %}
+                        <!-- CORREGIDO: agregar namespace actividades -->
+                        
+                    {% elif modo_profesor %}
+                        <!-- CORREGIDO: agregar namespace cursos -->
+                        <a href="{% url 'cursos:crear_curso' %}" class="action-btn btn btn-success">
+                            <i class="fas fa-plus-circle"></i>Nuevo Curso
+                        </a>
+                    {% endif %}
+                    
+                    <button type="button" class="action-btn btn btn-outline-light" onclick="mostrarAyudaDashboard()">
+                        <i class="fas fa-question-circle"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notificaciones Rápidas -->
+    {% if notificaciones %}
+    <div class="row mb-4 animate-fade-in delay-1">
+        <div class="col-12">
+            {% for notificacion in notificaciones|slice:":1" %}
+            <div class="alert notification-alert alert-{{ notificacion.color }} d-flex align-items-center" role="alert" style="border-left-color: {% if notificacion.color == 'primary' %}#667eea{% elif notificacion.color == 'success' %}#84fab0{% elif notificacion.color == 'warning' %}#f76b1c{% else %}#a1c4fd{% endif %};">
+                <div class="stat-icon me-3" style="background: {% if notificacion.color == 'primary' %}var(--primary-gradient){% elif notificacion.color == 'success' %}var(--success-gradient){% elif notificacion.color == 'warning' %}var(--warning-gradient){% else %}var(--info-gradient){% endif %}; width: 45px; height: 45px;">
+                    <i class="fas {{ notificacion.icono }} text-white"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <strong class="d-block">{{ notificacion.titulo }}</strong>
+                    {{ notificacion.mensaje }}
+                    <small class="d-block text-muted mt-1">
+                        <i class="fas fa-clock me-1"></i>{{ notificacion.fecha|date:"H:i" }}
+                    </small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Estadísticas Rápidas Mejoradas -->
+    <div class="row mb-4 g-4">
+        {% for key, value in estadisticas.items %}
+        <div class="col-xl-3 col-md-6 animate-slide-up delay-{% cycle '1' '2' '3' '4' %}">
+            <div class="stat-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon me-3" style="background: 
+                            {% if key == 'cursos_activos' or key == 'cursos_dictados' or key == 'total_cursos' %}var(--primary-gradient)
+                            {% elif 'tarea' in key %}var(--warning-gradient)
+                            {% elif 'examen' in key %}var(--info-gradient)
+                            {% elif 'competencia' in key %}var(--success-gradient)
+                            {% elif 'alumno' in key %}linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%)
+                            {% elif 'profesor' in key %}linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%)
+                            {% else %}linear-gradient(135deg, #f093fb 0%, #f5576c 100%){% endif %};">
+                            <i class="fas 
+                                {% if key == 'cursos_activos' or key == 'cursos_dictados' or key == 'total_cursos' %}fa-graduation-cap
+                                {% elif 'tarea' in key %}fa-tasks
+                                {% elif 'examen' in key %}fa-file-alt
+                                {% elif 'competencia' in key %}fa-star
+                                {% elif 'alumno' in key %}fa-user-graduate
+                                {% elif 'profesor' in key %}fa-chalkboard-teacher
+                                {% else %}fa-chart-bar{% endif %} text-white">
+                            </i>
+                        </div>
+                        <div>
+                            <h6 class="text-muted mb-1 small text-uppercase fw-bold">
+                                {% if key == 'cursos_activos' %}Cursos Activos
+                                {% elif key == 'tareas_pendientes' %}Tareas Pendientes
+                                {% elif key == 'examenes_proximos' %}Exámenes Próximos
+                                {% elif key == 'competencias_completadas' %}Competencias Completadas
+                                {% elif key == 'cursos_dictados' %}Cursos Dictados
+                                {% elif key == 'total_alumnos' %}Total Alumnos
+                                {% elif key == 'tareas_creadas' %}Tareas Creadas
+                                {% elif key == 'examenes_creados' %}Exámenes Creados
+                                {% elif key == 'total_profesores' %}Profesores
+                                {% else %}{{ key|title }}{% endif %}
+                            </h6>
+                            <h2 class="mb-0 fw-bold">{{ value }}</h2>
+                            <small class="text-muted">
+                                <i class="fas fa-arrow-up text-success me-1"></i>+12% este mes
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Contenido Principal -->
+    {% if modo_alumno %}
+    
+    <!-- Dashboard Alumno Mejorado -->
+    <div class="row g-4">
+        <!-- Progreso en Competencias -->
+        <div class="col-lg-6">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-star text-warning me-2"></i>Mi Progreso en Competencias
+                    </h5>
+                </div>
+                <div class="card-body px-4">
+                    {% if progreso_competencias %}
+                        {% for progreso in progreso_competencias %}
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <strong>{{ progreso.competencia.nombre }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ progreso.competencia.codigo }}</small>
+                                </div>
+                                <span class="badge badge-progreso {% if progreso.completado %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                    {% if progreso.completado %}
+                                        <i class="fas fa-check-circle me-1"></i>Completada
+                                    {% else %}
+                                        {{ progreso.porcentaje_completado }}%
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="progress-custom">
+                                <div class="progress-bar {% if progreso.completado %}bg-success{% else %}bg-info{% endif %}" 
+                                     role="progressbar" 
+                                     style="width: {{ progreso.porcentaje_completado }}%">
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        <!-- CORREGIDO: agregar namespace core -->
+                        <a href="{% url 'core:mis_competencias' %}" class="btn btn-link text-decoration-none p-0">
+                            Ver todas las competencias <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="stat-icon mx-auto mb-3" style="background: var(--primary-gradient); width: 70px; height: 70px;">
+                                <i class="fas fa-star text-white fa-2x"></i>
+                            </div>
+                            <p class="text-muted mb-3">Aún no tienes progreso en competencias.</p>
+                            <!-- CORREGIDO: agregar namespace core -->
+                            <a href="{% url 'core:explorar_competencias' %}" class="btn btn-primary rounded-pill px-4">
+                                Explorar Competencias
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Cursos Inscritos -->
+        <div class="col-lg-6">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-graduation-cap text-success me-2"></i>Mis Cursos
+                    </h5>
+                </div>
+                <div class="card-body px-4">
+                    {% if cursos_inscritos %}
+                        <div class="row g-3">
+                            {% for curso in cursos_inscritos %}
+                            <div class="col-md-6">
+                                <div class="curso-card">
+                                    <div class="card-header">
+                                        <h6 class="mb-0 text-truncate">
+                                            <i class="fas fa-book me-2"></i>{{ curso.nombre }}
+                                        </h6>
+                                    </div>
+                                    <div class="card-body bg-light">
+                                        <p class="small text-muted mb-3">
+                                            {{ curso.descripcion|truncatechars:50 }}
+                                        </p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <small class="text-muted">
+                                                <i class="fas fa-chalkboard-teacher me-1"></i>
+                                                {{ curso.profesor.get_full_name|default:curso.profesor.username|truncatechars:15 }}
+                                            </small>
+                                            <!-- CORREGIDO: agregar namespace cursos -->
+                                            <a href="{% url 'cursos:detalle_curso' curso.id %}" class="btn btn-sm btn-outline-primary rounded-pill">
+                                                Ver
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <!-- CORREGIDO: agregar namespace cursos -->
+                        <a href="{% url 'cursos:lista_cursos' %}" class="btn btn-link text-decoration-none p-0 mt-3">
+                            Ver todos los cursos <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="stat-icon mx-auto mb-3" style="background: var(--success-gradient); width: 70px; height: 70px;">
+                                <i class="fas fa-graduation-cap text-white fa-2x"></i>
+                            </div>
+                            <p class="text-muted mb-3">No estás inscrito en ningún curso.</p>
+                            <!-- CORREGIDO: agregar namespace cursos -->
+                            <a href="{% url 'cursos:lista_cursos' %}" class="btn btn-success rounded-pill px-4">
+                                Explorar Cursos
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tareas y Exámenes -->
+    <div class="row g-4 mt-2">
+        <!-- Tareas Pendientes -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-tasks text-warning me-2"></i>Tareas Pendientes
+                    </h5>
+                </div>
+                <div class="card-body px-4">
+                    {% if tareas_pendientes %}
+                        {% for tarea in tareas_pendientes %}
+                        <div class="timeline-item">
+                            <div class="timeline-icon" style="background: {% if tarea.estado == 'urgente' %}var(--danger-gradient){% else %}var(--warning-gradient){% endif %};">
+                                <i class="fas fa-tasks"></i>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="mb-1">{{ tarea.titulo }}</h6>
+                                    <p class="small text-muted mb-2">{{ tarea.descripcion|truncatechars:50 }}</p>
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar-alt me-1"></i>Vence: {{ tarea.fecha_limite|date:"d/m/Y H:i" }}
+                                    </small>
+                                </div>
+                                <span class="badge bg-{{ tarea.estado_color }} rounded-pill">
+                                    {{ tarea.dias_restantes }} días
+                                </span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                            <p class="text-muted mb-0">¡No tienes tareas pendientes!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Exámenes Próximos -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-file-alt text-info me-2"></i>Exámenes Próximos
+                    </h5>
+                </div>
+                <div class="card-body px-4">
+                    {% if examenes_proximos %}
+                        {% for examen in examenes_proximos %}
+                        <div class="timeline-item">
+                            <div class="timeline-icon" style="background: var(--info-gradient);">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="mb-1">{{ examen.titulo }}</h6>
+                                    <p class="small text-muted mb-2">{{ examen.descripcion|truncatechars:50 }}</p>
+                                    <div class="d-flex gap-3">
+                                        <small class="text-muted">
+                                            <i class="fas fa-calendar me-1"></i>{{ examen.fecha_inicio|date:"d/m/Y" }}
+                                        </small>
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock me-1"></i>{{ examen.duracion_minutos|default:"60" }} min
+                                        </small>
+                                    </div>
+                                </div>
+                                <span class="badge bg-{{ examen.estado_color }} rounded-pill">
+                                    {{ examen.dias_restantes }} días
+                                </span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-calendar-check fa-3x text-info mb-3"></i>
+                            <p class="text-muted mb-0">No tienes exámenes próximos.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Progreso General -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-chart-line text-primary me-2"></i>Mi Progreso General
+                    </h5>
+                </div>
+                <div class="card-body px-4">
+                    <div class="row g-4">
+                        <div class="col-md-3 col-6">
+                            <div class="text-center">
+                                <div class="stat-icon mx-auto mb-2" style="background: var(--primary-gradient); width: 50px; height: 50px;">
+                                    <i class="fas fa-star text-white"></i>
+                                </div>
+                                <h4 class="fw-bold text-primary mb-0">{{ progreso_general.competencias_completadas }}/{{ progreso_general.total_competencias }}</h4>
+                                <small class="text-muted">Competencias</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="text-center">
+                                <div class="stat-icon mx-auto mb-2" style="background: var(--success-gradient); width: 50px; height: 50px;">
+                                    <i class="fas fa-tasks text-white"></i>
+                                </div>
+                                <h4 class="fw-bold text-success mb-0">{{ progreso_general.tareas_completadas }}</h4>
+                                <small class="text-muted">Tareas</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="text-center">
+                                <div class="stat-icon mx-auto mb-2" style="background: var(--warning-gradient); width: 50px; height: 50px;">
+                                    <i class="fas fa-calculator text-white"></i>
+                                </div>
+                                <h4 class="fw-bold text-warning mb-0">{{ progreso_general.promedio_tareas|floatformat:1 }}</h4>
+                                <small class="text-muted">Promedio</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="text-center">
+                                <div class="stat-icon mx-auto mb-2" style="background: var(--info-gradient); width: 50px; height: 50px;">
+                                    <i class="fas fa-pencil-alt text-white"></i>
+                                </div>
+                                <h4 class="fw-bold text-info mb-0">{{ progreso_general.ejercicios_resueltos }}</h4>
+                                <small class="text-muted">Ejercicios</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="fw-bold">Progreso Total</span>
+                            <span class="fw-bold text-primary">{{ progreso_general.progreso_porcentaje }}%</span>
+                        </div>
+                        <div class="progress-custom" style="height: 12px;">
+                            <div class="progress-bar bg-success" 
+                                 role="progressbar" 
+                                 style="width: {{ progreso_general.progreso_porcentaje }}%">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% elif modo_profesor %}
+    
+    <!-- Dashboard Profesor Mejorado -->
+    <div class="row g-4">
+        <!-- Cursos Dictados -->
+        <div class="col-lg-6">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-graduation-cap text-primary me-2"></i>Mis Cursos
+                    </h5>
+                </div>
+                <div class="card-body px-4">
+                    {% if cursos_dictados %}
+                        <div class="row g-3">
+                            {% for curso in cursos_dictados %}
+                            <div class="col-md-6">
+                                <div class="curso-card">
+                                    <div class="card-header">
+                                        <h6 class="mb-0 text-truncate">
+                                            <i class="fas fa-book me-2"></i>{{ curso.nombre }}
+                                        </h6>
+                                    </div>
+                                    <div class="card-body bg-light">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <small class="text-muted">
+                                                <i class="fas fa-users me-1"></i>{{ curso.inscripciones_set.count }} alumnos
+                                            </small>
+                                            <small class="text-muted">
+                                                <i class="fas fa-tasks me-1"></i>{{ curso.tarea_set.count }} tareas
+                                            </small>
+                                        </div>
+                                        <div class="btn-group w-100">
+                                            <!-- CORREGIDO: agregar namespace cursos -->
+                                            <a href="{% url 'cursos:detalle_curso' curso.id %}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{% url 'cursos:gestionar_inscripciones' curso.id %}" class="btn btn-sm btn-outline-success">
+                                                <i class="fas fa-user-plus"></i>
+                                            </a>
+                                            <a href="{% url 'cursos:editar_curso' curso.id %}" class="btn btn-sm btn-outline-secondary">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="stat-icon mx-auto mb-3" style="background: var(--primary-gradient); width: 70px; height: 70px;">
+                                <i class="fas fa-graduation-cap text-white fa-2x"></i>
+                            </div>
+                            <p class="text-muted mb-3">Aún no has creado cursos.</p>
+                            <!-- CORREGIDO: agregar namespace cursos -->
+                            <a href="{% url 'cursos:crear_curso' %}" class="btn btn-primary rounded-pill px-4">
+                                <i class="fas fa-plus-circle me-2"></i>Crear Curso
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Actividades Recientes -->
+        <div class="col-lg-6">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-history text-info me-2"></i>Actividades Recientes
+                    </h5>
+                </div>
+                <div class="card-body px-4">
+                    {% if actividades_recientes %}
+                        {% for actividad in actividades_recientes %}
+                        <div class="timeline-item">
+                            <div class="timeline-icon" style="background: {% if actividad.color == 'primary' %}var(--primary-gradient){% elif actividad.color == 'success' %}var(--success-gradient){% elif actividad.color == 'warning' %}var(--warning-gradient){% else %}var(--info-gradient){% endif %};">
+                                <i class="fas {{ actividad.icono }}"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">{{ actividad.titulo }}</h6>
+                                <p class="small text-muted mb-2">{{ actividad.descripcion }}</p>
+                                <small class="text-muted">
+                                    <i class="fas fa-clock me-1"></i>{{ actividad.fecha|date:"d/m/Y H:i" }}
+                                </small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-history fa-4x text-muted mb-3"></i>
+                            <p class="text-muted mb-0">No hay actividades recientes.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Estadísticas Detalladas -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-chart-bar text-success me-2"></i>Estadísticas Detalladas
+                    </h5>
+                </div>
+                <div class="card-body px-4">
+                    <div class="row g-4">
+                        <div class="col-md-3 col-6">
+                            <div class="text-center p-3 bg-light rounded-3">
+                                <h3 class="fw-bold text-primary mb-1">{{ estadisticas_detalladas.total_cursos }}</h3>
+                                <small class="text-muted">Cursos</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="text-center p-3 bg-light rounded-3">
+                                <h3 class="fw-bold text-success mb-1">{{ estadisticas_detalladas.total_alumnos }}</h3>
+                                <small class="text-muted">Alumnos</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="text-center p-3 bg-light rounded-3">
+                                <h3 class="fw-bold text-warning mb-1">{{ estadisticas_detalladas.tareas_creadas }}</h3>
+                                <small class="text-muted">Tareas</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="text-center p-3 bg-light rounded-3">
+                                <h3 class="fw-bold text-info mb-1">{{ estadisticas_detalladas.examenes_creados }}</h3>
+                                <small class="text-muted">Exámenes</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <h6 class="fw-bold mb-3">Promedio de Calificaciones</h6>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Tareas</span>
+                                    <span class="fw-bold">{{ estadisticas_detalladas.promedio_tareas }}/20</span>
+                                </div>
+                                <div class="progress-custom">
+                                    <div class="progress-bar bg-warning" style="width: {% widthratio estadisticas_detalladas.promedio_tareas 20 100 %}%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Exámenes</span>
+                                    <span class="fw-bold">{{ estadisticas_detalladas.promedio_examenes }}/20</span>
+                                </div>
+                                <div class="progress-custom">
+                                    <div class="progress-bar bg-info" style="width: {% widthratio estadisticas_detalladas.promedio_examenes 20 100 %}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h6 class="fw-bold mb-3">Participación</h6>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Tareas con entregas</span>
+                                <span class="fw-bold">{{ estadisticas_detalladas.tareas_con_entregas }}/{{ estadisticas_detalladas.tareas_creadas }}</span>
+                            </div>
+                            <div class="progress-custom">
+                                <div class="progress-bar bg-primary" style="width: {{ estadisticas_detalladas.porcentaje_participacion }}%"></div>
+                            </div>
+                            <p class="text-muted small mt-2">
+                                <i class="fas fa-info-circle me-1"></i>
+                                {{ estadisticas_detalladas.porcentaje_participacion }}% de participación
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% elif modo_institucion %}
+    
+    <!-- Dashboard Institución Mejorado -->
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-university text-primary me-2"></i>Estadísticas Institucionales - {{ estadisticas_institucion.nombre_institucion|default:"Mi Institución" }}
+                    </h5>
+                </div>
+                <div class="card-body px-4">
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="text-center p-4 bg-primary bg-opacity-10 rounded-4">
+                                <div class="stat-icon mx-auto mb-3" style="background: var(--primary-gradient); width: 70px; height: 70px;">
+                                    <i class="fas fa-chalkboard-teacher text-white fa-2x"></i>
+                                </div>
+                                <h2 class="fw-bold text-primary mb-1">{{ total_profesores }}</h2>
+                                <p class="text-muted mb-0">Profesores</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center p-4 bg-success bg-opacity-10 rounded-4">
+                                <div class="stat-icon mx-auto mb-3" style="background: var(--success-gradient); width: 70px; height: 70px;">
+                                    <i class="fas fa-user-graduate text-white fa-2x"></i>
+                                </div>
+                                <h2 class="fw-bold text-success mb-1">{{ total_alumnos }}</h2>
+                                <p class="text-muted mb-0">Alumnos</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center p-4 bg-info bg-opacity-10 rounded-4">
+                                <div class="stat-icon mx-auto mb-3" style="background: var(--info-gradient); width: 70px; height: 70px;">
+                                    <i class="fas fa-graduation-cap text-white fa-2x"></i>
+                                </div>
+                                <h2 class="fw-bold text-info mb-1">{{ estadisticas_institucion.cursos|default:"0" }}</h2>
+                                <p class="text-muted mb-0">Cursos</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if estadisticas_institucion %}
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <h6 class="fw-bold mb-3">Distribución de Usuarios</h6>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Profesores</span>
+                                    <span class="fw-bold">{{ total_profesores }} ({% widthratio total_profesores estadisticas_institucion.total_usuarios 100 %}%)</span>
+                                </div>
+                                <div class="progress-custom">
+                                    <div class="progress-bar bg-primary" style="width: {% widthratio total_profesores estadisticas_institucion.total_usuarios 100 %}%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Alumnos</span>
+                                    <span class="fw-bold">{{ total_alumnos }} ({% widthratio total_alumnos estadisticas_institucion.total_usuarios 100 %}%)</span>
+                                </div>
+                                <div class="progress-custom">
+                                    <div class="progress-bar bg-success" style="width: {% widthratio total_alumnos estadisticas_institucion.total_usuarios 100 %}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h6 class="fw-bold mb-3">Actividades Totales</h6>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                    <span><i class="fas fa-tasks text-warning me-2"></i>Tareas</span>
+                                    <span class="badge bg-warning rounded-pill">{{ estadisticas_institucion.tareas|default:"0" }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                    <span><i class="fas fa-file-alt text-info me-2"></i>Exámenes</span>
+                                    <span class="badge bg-info rounded-pill">{{ estadisticas_institucion.examenes|default:"0" }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                    <span><i class="fas fa-star text-success me-2"></i>Competencias</span>
+                                    <span class="badge bg-success rounded-pill">{{ estadisticas_institucion.competencias|default:"0" }}</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Accesos Rápidos -->
+    <div class="row g-4 mt-2">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm bg-primary text-white">
+                <div class="card-body text-center py-4">
+                    <i class="fas fa-chalkboard-teacher fa-3x mb-3 opacity-75"></i>
+                    <h5 class="card-title">Gestionar Profesores</h5>
+                    <p class="small opacity-75 mb-3">Administra los profesores de la institución</p>
+                    <a href="#" class="btn btn-light rounded-pill px-4">Ir a Profesores</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm bg-success text-white">
+                <div class="card-body text-center py-4">
+                    <i class="fas fa-user-graduate fa-3x mb-3 opacity-75"></i>
+                    <h5 class="card-title">Gestionar Alumnos</h5>
+                    <p class="small opacity-75 mb-3">Administra los alumnos de la institución</p>
+                    <a href="#" class="btn btn-light rounded-pill px-4">Ir a Alumnos</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm bg-info text-white">
+                <div class="card-body text-center py-4">
+                    <i class="fas fa-graduation-cap fa-3x mb-3 opacity-75"></i>
+                    <h5 class="card-title">Gestionar Cursos</h5>
+                    <p class="small opacity-75 mb-3">Administra todos los cursos</p>
+                    <!-- CORREGIDO: agregar namespace cursos -->
+                    <a href="{% url 'cursos:lista_cursos' %}" class="btn btn-light rounded-pill px-4">Ir a Cursos</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% endif %}
+    
+     
+    <!-- Calendario de Eventos -->
+    {% if eventos_calendario %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-0 pt-4 px-4">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="fas fa-calendar-alt text-info me-2"></i>Próximos Eventos
+                    </h5>
+                </div>
+                <div class="card-body px-4">
+                    <div class="row g-3">
+                        {% for evento in eventos_calendario %}
+                        <div class="col-md-4 col-lg-3">
+                            <div class="card h-100 border-0" style="border-left: 4px solid {{ evento.color }} !important;">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6 class="fw-bold small mb-0">{{ evento.titulo }}</h6>
+                                        <span class="badge rounded-pill" style="background-color: {{ evento.color }};">
+                                            {{ evento.tipo|title }}
+                                        </span>
+                                    </div>
+                                    <p class="small text-muted mb-2">{{ evento.competencia|default:"" }}</p>
+                                    <div class="d-flex align-items-center text-muted small">
+                                        <i class="fas fa-clock me-2"></i>
+                                        {{ evento.fecha|date:"d/m/Y H:i" }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Función para actualizar dashboard
+function actualizarDashboard() {
+    const loadingDiv = document.createElement('div');
+    loadingDiv.className = 'position-fixed top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center';
+    loadingDiv.style.backgroundColor = 'rgba(255, 255, 255, 0.9)';
+    loadingDiv.style.zIndex = '9999';
+    loadingDiv.style.backdropFilter = 'blur(5px)';
+    loadingDiv.innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status">
+                <span class="visually-hidden">Actualizando...</span>
+            </div>
+            <h5 class="text-primary">Actualizando Dashboard</h5>
+            <p class="text-muted small">Obteniendo los últimos datos...</p>
+        </div>
+    `;
+    document.body.appendChild(loadingDiv);
+    
+    setTimeout(() => {
+        window.location.reload();
+    }, 1000);
+}
+
+// Obtener datos en tiempo real
+function obtenerDatosTiempoReal() {
+    // CORREGIDO: agregar namespace core
+    fetch('{% url "core:api_estadisticas_en_tiempo_real" %}', {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            console.log('Datos actualizados:', data.datos);
+        }
+    })
+    .catch(error => {
+        console.error('Error obteniendo datos:', error);
+    });
+}
+
+// Obtener progreso detallado
+function obtenerProgresoDetallado() {
+    // CORREGIDO: agregar namespace core
+    fetch('{% url "core:api_obtener_progreso" %}', {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            console.log('Progreso detallado:', data.datos);
+        }
+    })
+    .catch(error => {
+        console.error('Error obteniendo progreso:', error);
+    });
+}
+
+// Mostrar ayuda del dashboard
+function mostrarAyudaDashboard() {
+    const modalHtml = `
+        <div class="modal fade" id="ayudaModal" tabindex="-1">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content border-0">
+                    <div class="modal-header" style="background: var(--primary-gradient); color: white; border: none;">
+                        <h5 class="modal-title">
+                            <i class="fas fa-question-circle me-2"></i>Ayuda del Dashboard
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="text-center mb-3">
+                                    <div class="stat-icon mx-auto mb-3" style="background: var(--primary-gradient); width: 60px; height: 60px;">
+                                        <i class="fas fa-chart-line text-white fa-2x"></i>
+                                    </div>
+                                    <h6 class="fw-bold">Estadísticas</h6>
+                                    <p class="small text-muted">Visualiza métricas clave de tu actividad</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="text-center mb-3">
+                                    <div class="stat-icon mx-auto mb-3" style="background: var(--success-gradient); width: 60px; height: 60px;">
+                                        <i class="fas fa-tasks text-white fa-2x"></i>
+                                    </div>
+                                    <h6 class="fw-bold">Actividades</h6>
+                                    <p class="small text-muted">Gestiona tareas y exámenes pendientes</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="text-center mb-3">
+                                    <div class="stat-icon mx-auto mb-3" style="background: var(--warning-gradient); width: 60px; height: 60px;">
+                                        <i class="fas fa-star text-white fa-2x"></i>
+                                    </div>
+                                    <h6 class="fw-bold">Competencias</h6>
+                                    <p class="small text-muted">Sigue tu progreso en competencias</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="text-center mb-3">
+                                    <div class="stat-icon mx-auto mb-3" style="background: var(--info-gradient); width: 60px; height: 60px;">
+                                        <i class="fas fa-calendar-alt text-white fa-2x"></i>
+                                    </div>
+                                    <h6 class="fw-bold">Eventos</h6>
+                                    <p class="small text-muted">Calendario de actividades importantes</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info bg-opacity-10 mt-3">
+                            <i class="fas fa-lightbulb me-2"></i>
+                            <strong>Consejo:</strong> Usa el botón "Actualizar" para ver los datos más recientes.
+                            Los datos se actualizan automáticamente cada 30 segundos.
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light border-0">
+                        <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Cerrar</button>
+                        <button type="button" class="btn btn-primary rounded-pill px-4" onclick="actualizarDashboard()">
+                            <i class="fas fa-sync-alt me-2"></i>Actualizar Ahora
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    const modalExistente = document.getElementById('ayudaModal');
+    if (modalExistente) {
+        modalExistente.remove();
+    }
+    
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+    const modal = new bootstrap.Modal(document.getElementById('ayudaModal'));
+    modal.show();
+    
+    document.getElementById('ayudaModal').addEventListener('hidden.bs.modal', function() {
+        this.remove();
+    });
+}
+
+// Inicializar
+document.addEventListener('DOMContentLoaded', function() {
+    obtenerDatosTiempoReal();
+    setInterval(obtenerDatosTiempoReal, 30000);
+    obtenerProgresoDetallado();
+    
+    // Inicializar tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function(tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+{% endblock %}

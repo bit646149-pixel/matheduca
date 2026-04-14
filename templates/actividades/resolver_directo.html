@@ -1,0 +1,722 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Resolvedor Matemático Avanzado - MathEduca{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        --gradient-info: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    }
+    
+    body {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    
+    .hero-modern {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        border-radius: 32px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-modern::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(102,126,234,0.3) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+    
+    .card-glass {
+        background: rgba(255,255,255,0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 28px;
+        border: 1px solid rgba(255,255,255,0.3);
+        box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    }
+    
+    .input-math {
+        border: 2px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 1rem;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        resize: vertical;
+    }
+    
+    .input-math:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        outline: none;
+    }
+    
+    .btn-gradient {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 100px;
+        padding: 0.8rem 2rem;
+        font-weight: 600;
+        color: white;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-gradient:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(102,126,234,0.4);
+    }
+    
+    .resultado-card {
+        background: white;
+        border-radius: 28px;
+        overflow: hidden;
+        margin-top: 2rem;
+        box-shadow: 0 20px 40px -12px rgba(0,0,0,0.15);
+    }
+    
+    .resultado-header {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        padding: 1.2rem 1.8rem;
+        color: white;
+    }
+    
+    .problema-original {
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        border-radius: 20px;
+        padding: 1.2rem;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid #667eea;
+    }
+    
+    .funcion-box {
+        background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+        border-radius: 20px;
+        padding: 1.5rem;
+        text-align: center;
+        margin-bottom: 1.5rem;
+        border: 1px solid #c7d2fe;
+    }
+    
+    .funcion-box .math-display {
+        font-size: 1.6rem;
+        font-family: monospace;
+        font-weight: 600;
+        color: #4338ca;
+        margin: 0.5rem 0;
+    }
+    
+    .resultado-principal {
+        background: linear-gradient(135deg, #fef9e3 0%, #fef3c7 100%);
+        border-radius: 20px;
+        padding: 1.5rem;
+        text-align: center;
+        margin-bottom: 1.5rem;
+        border: 1px solid #fde047;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .resultado-principal::before {
+        content: '🎯';
+        position: absolute;
+        right: 1rem;
+        top: 1rem;
+        font-size: 2rem;
+        opacity: 0.2;
+    }
+    
+    .resultado-principal .label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #b45309;
+        font-weight: 600;
+    }
+    
+    .resultado-principal .value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #92400e;
+        font-family: monospace;
+        margin-top: 0.5rem;
+    }
+    
+    .math-expression {
+        background: #1e293b;
+        color: #fbbf24;
+        padding: 0.5rem 1rem;
+        border-radius: 12px;
+        font-family: monospace;
+        font-size: 1.1rem;
+        display: inline-block;
+    }
+    
+    .table-container {
+        background: #f8fafc;
+        border-radius: 20px;
+        overflow: hidden;
+        margin: 1.5rem 0;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .verification-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .verification-table th {
+        background: #e2e8f0;
+        padding: 1rem;
+        text-align: center;
+        font-weight: 600;
+        color: #1e293b;
+    }
+    
+    .verification-table td {
+        padding: 0.75rem;
+        text-align: center;
+        border-bottom: 1px solid #e2e8f0;
+        font-family: monospace;
+    }
+    
+    .verification-table tr:hover {
+        background: #f1f5f9;
+    }
+    
+    .verification-table .highlight {
+        background: #fef3c7;
+        font-weight: 600;
+    }
+    
+    .explicacion-ia {
+        background: linear-gradient(135deg, #fefce8 0%, #fef9c3 100%);
+        border-radius: 20px;
+        padding: 1.5rem;
+        margin: 1.5rem 0;
+        border-left: 4px solid #f59e0b;
+        position: relative;
+    }
+    
+    .explicacion-ia::before {
+        content: '✨';
+        position: absolute;
+        right: 1rem;
+        top: 1rem;
+        font-size: 2rem;
+        opacity: 0.2;
+    }
+    
+    .explicacion-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid #fde047;
+    }
+    
+    .badge-math {
+        background: #eef2ff;
+        color: #4338ca;
+        border-radius: 100px;
+        padding: 0.25rem 0.75rem;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+    
+    .badge-success {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .action-buttons {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #e2e8f0;
+    }
+    
+    .btn-action {
+        border-radius: 100px;
+        padding: 0.5rem 1.2rem;
+        font-weight: 500;
+        border: 1px solid #e2e8f0;
+        background: white;
+        transition: all 0.2s ease;
+    }
+    
+    .btn-action:hover {
+        background: #f8fafc;
+        transform: translateY(-1px);
+    }
+    
+    .ejemplos-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 0.75rem;
+    }
+    
+    .ejemplo-btn {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 100px;
+        padding: 0.6rem 1rem;
+        font-family: monospace;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-align: left;
+    }
+    
+    .ejemplo-btn:hover {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-color: transparent;
+        transform: translateX(4px);
+    }
+    
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.85);
+        backdrop-filter: blur(8px);
+        z-index: 9999;
+        display: none;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+    }
+    
+    .spinner-math {
+        width: 60px;
+        height: 60px;
+        border: 3px solid rgba(102,126,234,0.3);
+        border-top-color: #667eea;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin-bottom: 1rem;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .resultado-card {
+        animation: fadeInUp 0.5s ease;
+    }
+    
+    .cursor-pointer {
+        cursor: pointer;
+    }
+    
+    /* Mejoras para MathJax */
+    .MathJax {
+        font-size: 1.2rem !important;
+    }
+    
+    .mjx-chtml {
+        display: inline-block !important;
+    }
+    
+    @media (max-width: 768px) {
+        .resultado-principal .value {
+            font-size: 1.2rem;
+        }
+        .funcion-box .math-display {
+            font-size: 1.1rem;
+        }
+    }
+</style>
+<!-- MathJax para renderizar ecuaciones matemáticas -->
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+<script>
+    window.MathJax = {
+        tex: {
+            inlineMath: [['$', '$'], ['\\(', '\\)']],
+            displayMath: [['$$', '$$'], ['\\[', '\\]']],
+            processEscapes: true
+        },
+        options: {
+            ignoreHtmlClass: 'no-mathjax',
+            processHtmlClass: 'math'
+        }
+    };
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner-math"></div>
+    <div class="text-white mt-3">Resolviendo problema matemático...</div>
+    <div class="text-white-50 small mt-1" id="loadingMessage">Analizando expresión</div>
+</div>
+
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Hero Section -->
+            <div class="hero-modern">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="badge-math bg-white bg-opacity-20 text-white">
+                        <i class="fas fa-brain me-1"></i>IA Matemática Avanzada
+                    </span>
+                </div>
+                <h1 class="text-white fw-bold mb-2" style="font-size: 2rem;">
+                    <i class="fas fa-calculator me-2"></i>Resolvedor Matemático
+                </h1>
+                <p class="text-white-50 mb-0">Resuelve ecuaciones, derivadas, integrales y límites con precisión profesional</p>
+            </div>
+
+            <!-- Tarjeta de Entrada -->
+            <div class="card-glass p-4">
+                <ul class="nav nav-tabs border-0 gap-2 mb-4" id="resolverTabs" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active px-4 py-2 rounded-pill bg-light border-0" id="texto-tab" data-bs-toggle="tab" data-bs-target="#texto" type="button">
+                            <i class="fas fa-keyboard me-2"></i>Escribir problema
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link px-4 py-2 rounded-pill bg-light border-0" id="ejemplos-tab" data-bs-toggle="tab" data-bs-target="#ejemplos" type="button">
+                            <i class="fas fa-list me-2"></i>Ejemplos
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="texto">
+                        <form method="POST" action="{% url 'actividades:resolver_directo' %}" id="textForm">
+                            {% csrf_token %}
+                            
+                            {% if use_ai_explanations %}
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="incluirExplicacion" name="incluir_explicacion" value="true" {% if tiene_explicacion %}checked{% endif %}>
+                                    <label class="form-check-label" for="incluirExplicacion">
+                                        <i class="fas fa-robot text-primary"></i> Incluir explicación paso a paso con IA
+                                    </label>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            <textarea class="form-control input-math" id="problema" name="problema" rows="4" 
+                                      placeholder="📐 Escribe tu problema matemático aquí...
+
+Ejemplos:
+• 2x + 5 = 13
+• deriva: x² + 3x
+• ∫ x² dx
+• lim x→0 sen(x)/x
+• área círculo radio=7">{{ problema }}</textarea>
+                            
+                            <button type="submit" class="btn-gradient w-100 mt-3" id="textSubmitBtn">
+                                <i class="fas fa-calculator me-2"></i>Resolver problema
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <div class="tab-pane fade" id="ejemplos">
+                        <div class="ejemplos-grid">
+                            {% for ejemplo in ejemplos %}
+                            <button class="ejemplo-btn" onclick="cargarEjemplo('{{ ejemplo|escapejs }}')">
+                                <i class="fas fa-play-circle text-success me-2"></i>{{ ejemplo }}
+                            </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RESULTADO MEJORADO CON MATHJAX -->
+            {% if solucion %}
+            <div class="resultado-card">
+                <div class="resultado-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>Resultado del cálculo</strong>
+                        </div>
+                        {% if tiempo_procesamiento %}
+                        <span class="badge-math bg-white bg-opacity-20 text-white">
+                            <i class="fas fa-clock me-1"></i>{{ tiempo_procesamiento }} segundos
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="p-4">
+                    <!-- Problema Original -->
+                    <div class="problema-original">
+                        <div class="text-muted small mb-1">
+                            <i class="fas fa-question-circle me-1"></i>PROBLEMA ORIGINAL
+                        </div>
+                        <div class="fw-bold font-monospace">{{ problema }}</div>
+                    </div>
+                    
+                    {% if 'Error' in solucion or 'error' in solucion|lower %}
+                    <!-- Mensaje de Error -->
+                    <div class="bg-danger bg-opacity-10 p-4 rounded-4">
+                        <div class="d-flex align-items-center gap-2 text-danger mb-2">
+                            <i class="fas fa-exclamation-triangle fs-5"></i>
+                            <strong>Error al procesar</strong>
+                        </div>
+                        <div class="text-secondary">{{ solucion|linebreaks }}</div>
+                    </div>
+                    
+                    <!-- Sugerencias -->
+                    <div class="bg-warning bg-opacity-10 p-4 rounded-4 mt-3">
+                        <div class="fw-bold text-warning mb-2">
+                            <i class="fas fa-lightbulb me-2"></i>¿Cómo escribir correctamente?
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-4"><code class="bg-light p-2 rounded d-block">deriva: x**2</code></div>
+                            <div class="col-md-4"><code class="bg-light p-2 rounded d-block">∫ x**2 dx</code></div>
+                            <div class="col-md-4"><code class="bg-light p-2 rounded d-block">lim x->0 sin(x)/x</code></div>
+                        </div>
+                    </div>
+                    {% else %}
+                    
+                    <!-- Función Interpretada con formato LaTeX -->
+                    {% for line in solucion.splitlines %}
+                        {% if 'Función interpretada:' in line %}
+                        <div class="funcion-box">
+                            <div class="text-muted small mb-2">
+                                <i class="fas fa-function me-1"></i>FUNCIÓN INTERPRETADA
+                            </div>
+                            <div class="math-display math">
+                                {% with expr=line|cut:"Función interpretada:"|cut:"f(x) ="|striptags %}
+                                    $$ f(x) = {{ expr|safe }} $$
+                                {% endwith %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    <!-- Resultado Principal con formato LaTeX -->
+                    <div class="resultado-principal">
+                        <div class="label">
+                            <i class="fas fa-star me-1"></i>RESULTADO
+                        </div>
+                        <div class="value math">
+                            {% for line in solucion.splitlines %}
+                                {% if 'f\'(x) =' in line %}
+                                    {% with deriv=line|cut:"f'(x) ="|striptags %}
+                                        $$ f'(x) = {{ deriv|safe }} $$
+                                    {% endwith %}
+                                {% elif '∫' in line and 'dx' in line and '=' in line %}
+                                    {% with integral=line|striptags %}
+                                        $$ {{ integral|safe }} $$
+                                    {% endwith %}
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <!-- Tarjeta de información adicional -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="bg-light rounded-4 p-3 text-center">
+                                <i class="fas fa-chart-line text-primary fs-4 mb-2"></i>
+                                <div class="small text-muted">Tipo de cálculo</div>
+                                <div class="fw-bold">
+                                    {% if 'derivada' in solucion|lower %}Derivada
+                                    {% elif 'integral' in solucion|lower %}Integral
+                                    {% elif 'límite' in solucion|lower %}Límite
+                                    {% else %}Cálculo directo{% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="bg-light rounded-4 p-3 text-center">
+                                <i class="fas fa-microchip text-primary fs-4 mb-2"></i>
+                                <div class="small text-muted">Motor de cálculo</div>
+                                <div class="fw-bold">SymPy + IA</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="bg-light rounded-4 p-3 text-center">
+                                <i class="fas fa-check-circle text-success fs-4 mb-2"></i>
+                                <div class="small text-muted">Precisión</div>
+                                <div class="fw-bold">Exacta</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tabla de Verificación -->
+                    {% if 'VERIFICACIÓN EN PUNTOS:' in solucion %}
+                    <div class="table-container">
+                        <div class="bg-light p-3 fw-bold border-bottom">
+                            <i class="fas fa-table me-2"></i>Verificación numérica
+                        </div>
+                        <table class="verification-table">
+                            <thead>
+                                <tr>
+                                    <th>x</th>
+                                    <th>f(x)</th>
+                                    <th>f'(x)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for line in solucion.splitlines %}
+                                    {% if line|slice:":2" == "- " and 'f(' in line %}
+                                    <tr>
+                                        <td class="fw-bold">{{ line|cut:"- f("|cut:")"|truncatechars:10 }}</td>
+                                        <td>{{ line|cut:"f("|cut:"f'("|cut:"="|cut:","|truncatechars:15 }}</td>
+                                        <td class="highlight">{{ line|cut:"f'("|cut:"="|cut:")"|truncatechars:15 }}</td>
+                                    </tr>
+                                    {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Explicación IA -->
+                    {% if explicacion and tiene_explicacion %}
+                    <div class="explicacion-ia">
+                        <div class="explicacion-header">
+                            <i class="fas fa-robot text-warning fs-4"></i>
+                            <strong class="text-warning">Explicación paso a paso</strong>
+                            <span class="badge-math ms-auto">
+                                <i class="fas fa-magic me-1"></i>Generado con IA
+                            </span>
+                        </div>
+                        <div class="mt-2" style="line-height: 1.8;">
+                            {{ explicacion|linebreaks }}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Solución completa -->
+                    <details class="mt-3">
+                        <summary class="text-muted small cursor-pointer" style="cursor: pointer;">
+                            <i class="fas fa-chevron-down me-1"></i>Ver solución detallada
+                        </summary>
+                        <div class="bg-light p-3 rounded-3 mt-2 font-monospace" style="white-space: pre-wrap; font-size: 0.85rem; max-height: 300px; overflow-y: auto;">
+                            {{ solucion|linebreaks }}
+                        </div>
+                    </details>
+                    
+                    {% endif %}
+                    
+                    <!-- Botones de acción -->
+                    <div class="action-buttons">
+                        <button class="btn-action" onclick="copiarResultado()">
+                            <i class="fas fa-copy me-2"></i>Copiar resultado
+                        </button>
+                        <button class="btn-action" onclick="limpiarFormulario()">
+                            <i class="fas fa-eraser me-2"></i>Limpiar
+                        </button>
+                        <a href="{% url 'actividades:resolver_directo' %}" class="btn-action">
+                            <i class="fas fa-redo me-2"></i>Nuevo problema
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    let isSubmitting = false;
+    
+    function showLoading(message) {
+        document.getElementById('loadingMessage').textContent = message;
+        document.getElementById('loadingOverlay').style.display = 'flex';
+    }
+    
+    function hideLoading() {
+        document.getElementById('loadingOverlay').style.display = 'none';
+    }
+    
+    function limpiarFormulario() {
+        document.getElementById('problema').value = '';
+        document.getElementById('problema').focus();
+        Swal.fire({ icon: 'info', title: 'Formulario limpio', timer: 1500, showConfirmButton: false });
+    }
+    
+    function copiarResultado() {
+        const texto = document.querySelector('.bg-light.font-monospace')?.innerText || 
+                      document.querySelector('.resultado-principal .value')?.innerText;
+        if (texto) {
+            navigator.clipboard.writeText(texto);
+            Swal.fire({ icon: 'success', title: 'Copiado', timer: 1500, showConfirmButton: false, toast: true });
+        }
+    }
+    
+    function cargarEjemplo(ejemplo) {
+        document.getElementById('problema').value = ejemplo;
+        const textTab = document.getElementById('texto-tab');
+        if (textTab) new bootstrap.Tab(textTab).show();
+        Swal.fire({ icon: 'success', title: 'Ejemplo cargado', timer: 1000, showConfirmButton: false, toast: true });
+    }
+    
+    document.getElementById('textForm')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (isSubmitting) return;
+        
+        const problema = document.getElementById('problema').value.trim();
+        if (!problema) {
+            Swal.fire({ icon: 'warning', title: 'Campo vacío', text: 'Escribe un problema matemático' });
+            return;
+        }
+        
+        isSubmitting = true;
+        const btn = document.querySelector('#textForm button[type="submit"]');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Procesando...';
+        
+        showLoading('Resolviendo problema...');
+        this.submit();
+    });
+    
+    window.addEventListener('load', function() {
+        isSubmitting = false;
+        hideLoading();
+        const btn = document.querySelector('#textForm button[type="submit"]');
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-calculator me-2"></i>Resolver problema';
+        }
+        
+        // Forzar renderizado de MathJax después de cargar
+        if (window.MathJax) {
+            MathJax.typesetPromise();
+        }
+    });
+    
+    document.getElementById('problema')?.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            document.getElementById('textForm').requestSubmit();
+        }
+    });
+</script>
+{% endblock %}

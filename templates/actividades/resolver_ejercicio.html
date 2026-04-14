@@ -1,0 +1,465 @@
+<!-- actividades/templates/actividades/resolver_directo.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Resolver con IA - MATHEUCA{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-8">
+            
+            <!-- Encabezado con instrucciones claras -->
+            <div class="text-center mb-5">
+                <h1 class="display-5 fw-bold text-primary mb-3">
+                    <i class="bi bi-calculator me-2"></i>Resuelve con IA
+                </h1>
+                <p class="lead text-muted">
+                    Escribe cualquier problema matemático, físico o geométrico y la IA te dará la solución paso a paso.
+                </p>
+            </div>
+
+            <!-- Formulario principal -->
+            <div class="card shadow-lg border-0 mb-5">
+                <div class="card-header bg-gradient-primary text-white py-3">
+                    <h4 class="mb-0">
+                        <i class="bi bi-pencil-square me-2"></i>¿Qué problema quieres resolver?
+                    </h4>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST" id="solver-form">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label for="problemaInput" class="form-label fw-bold fs-5 mb-3">
+                                <i class="bi bi-chat-square-text text-primary me-2"></i>Describe tu problema:
+                            </label>
+                            <textarea 
+                                id="problemaInput"
+                                name="problema" 
+                                class="form-control form-control-lg" 
+                                rows="5"
+                                placeholder="Ejemplos:&#10;• Resuelve la ecuación 3x + 7 = 22&#10;• Calcula el área de un círculo con radio 5 cm&#10;• Deriva f(x) = x² + 3x - 2&#10;• Encuentra la velocidad si un auto recorre 120km en 2 horas"
+                                required
+                                autofocus
+                                style="font-size: 1.1rem; line-height: 1.6;"
+                            >{% if problema %}{{ problema }}{% endif %}</textarea>
+                            <div class="form-text mt-2">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Sé lo más específico posible. Puedes incluir ecuaciones, fórmulas, unidades de medida, etc.
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg py-3" id="solve-button">
+                                <span id="button-text">
+                                    <i class="bi bi-robot me-2"></i>RESOLVER CON IA
+                                </span>
+                                <span id="loading-spinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status"></span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- SOLUCIÓN - Esta parte SOLO se muestra cuando hay solución -->
+            {% if solucion %}
+            <div class="card shadow-lg border-success mb-5 animate__animated animate__fadeInUp" id="solution-card">
+                <div class="card-header bg-gradient-success text-white py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="bi bi-check-circle-fill me-2"></i>Solución Paso a Paso
+                        </h4>
+                        <span class="badge bg-light text-success fs-6">
+                            <i class="bi bi-cpu me-1"></i>IA Generada
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="card-body p-4 p-md-5">
+                    <!-- Problema original -->
+                    <div class="alert alert-info border-0 mb-4">
+                        <div class="d-flex">
+                            <i class="bi bi-question-circle-fill fs-4 me-3 text-primary"></i>
+                            <div>
+                                <h5 class="alert-heading mb-2">Problema resuelto:</h5>
+                                <p class="mb-0 fs-5 fw-semibold text-dark">{{ problema }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Solución de IA -->
+                    <div class="mb-4">
+                        <h5 class="mb-3 text-success">
+                            <i class="bi bi-list-ol me-2"></i>Solución detallada:
+                        </h5>
+                        <div class="solution-container bg-light p-4 rounded-3 border-start border-4 border-success">
+                            <div id="solution-content" style="white-space: pre-wrap; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.8; font-size: 1.1rem;">
+                                {{ solucion|linebreaksbr }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botones de acción -->
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 pt-3 border-top">
+                        <div>
+                            <button onclick="copySolution()" class="btn btn-outline-primary me-2 mb-2" id="copy-btn">
+                                <i class="bi bi-clipboard me-2"></i>Copiar solución
+                            </button>
+                            <button onclick="printSolution()" class="btn btn-outline-dark me-2 mb-2">
+                                <i class="bi bi-printer me-2"></i>Imprimir
+                            </button>
+                            <button onclick="downloadSolution()" class="btn btn-outline-success mb-2">
+                                <i class="bi bi-download me-2"></i>Descargar
+                            </button>
+                        </div>
+                        
+                        <a href="{% url 'resolver_directo' %}" class="btn btn-primary mb-2">
+                            <i class="bi bi-plus-circle me-2"></i>Resolver otro problema
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Ejemplos rápidos -->
+            <div class="card shadow-lg border-0 mb-5">
+                <div class="card-header bg-gradient-info text-white py-3">
+                    <h4 class="mb-0">
+                        <i class="bi bi-lightning-charge me-2"></i>Prueba con estos ejemplos
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        {% for ejemplo in ejemplos_problemas %}
+                        <div class="col-md-6 col-lg-4">
+                            <form method="POST" class="h-100">
+                                {% csrf_token %}
+                                <input type="hidden" name="ejemplo_rapido" value="{{ ejemplo }}">
+                                <button type="submit" class="btn btn-outline-primary w-100 h-100 text-start p-3 d-flex align-items-center example-btn">
+                                    <div class="example-icon me-3">
+                                        <i class="bi bi-play-circle-fill fs-4"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <small class="text-muted d-block mb-1">Ejemplo {{ forloop.counter }}</small>
+                                        <span class="d-block text-truncate">{{ ejemplo }}</span>
+                                    </div>
+                                </button>
+                            </form>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información y consejos -->
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-header bg-light py-3">
+                            <h5 class="mb-0">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>Para mejores resultados:
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item border-0 py-2">
+                                    <i class="bi bi-check text-success me-2"></i>
+                                    <strong>Incluye todas las variables</strong>
+                                </li>
+                                <li class="list-group-item border-0 py-2">
+                                    <i class="bi bi-check text-success me-2"></i>
+                                    <strong>Especifica las unidades</strong> (cm, m, km/h, etc.)
+                                </li>
+                                <li class="list-group-item border-0 py-2">
+                                    <i class="bi bi-check text-success me-2"></i>
+                                    <strong>Usa notación matemática clara</strong>
+                                </li>
+                                <li class="list-group-item border-0 py-2">
+                                    <i class="bi bi-check text-success me-2"></i>
+                                    <strong>Un problema a la vez</strong> para respuestas más precisas
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-header bg-light py-3">
+                            <h5 class="mb-0">
+                                <i class="bi bi-info-circle-fill text-info me-2"></i>¿Qué tipo de problemas puedes resolver?
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <span class="badge bg-primary-subtle text-primary w-100 mb-2 py-2">Álgebra</span>
+                                    <span class="badge bg-success-subtle text-success w-100 mb-2 py-2">Geometría</span>
+                                    <span class="badge bg-info-subtle text-info w-100 mb-2 py-2">Cálculo</span>
+                                </div>
+                                <div class="col-6">
+                                    <span class="badge bg-warning-subtle text-warning w-100 mb-2 py-2">Física</span>
+                                    <span class="badge bg-danger-subtle text-danger w-100 mb-2 py-2">Trigonometría</span>
+                                    <span class="badge bg-purple-subtle text-purple w-100 mb-2 py-2">Estadística</span>
+                                </div>
+                            </div>
+                            <p class="mt-3 mb-0 text-muted">
+                                <small>La IA puede resolver problemas de nivel escolar, universitario y profesional.</small>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Función para copiar la solución al portapapeles
+function copySolution() {
+    const solutionElement = document.getElementById('solution-content');
+    const solutionText = solutionElement.innerText;
+    const copyBtn = document.getElementById('copy-btn');
+    const originalHTML = copyBtn.innerHTML;
+    
+    navigator.clipboard.writeText(solutionText)
+        .then(() => {
+            // Mostrar feedback visual
+            copyBtn.innerHTML = '<i class="bi bi-check2-circle me-2"></i>¡Copiado!';
+            copyBtn.classList.remove('btn-outline-primary');
+            copyBtn.classList.add('btn-success');
+            
+            // Restaurar después de 2 segundos
+            setTimeout(() => {
+                copyBtn.innerHTML = originalHTML;
+                copyBtn.classList.remove('btn-success');
+                copyBtn.classList.add('btn-outline-primary');
+            }, 2000);
+        })
+        .catch(err => {
+            console.error('Error al copiar:', err);
+            alert('No se pudo copiar. Selecciona el texto manualmente y usa Ctrl+C.');
+        });
+}
+
+// Función para imprimir la solución
+function printSolution() {
+    const problema = document.querySelector('.alert-info p').innerText;
+    const solucion = document.getElementById('solution-content').innerText;
+    
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Solución Matemática - MATHEUCA</title>
+            <style>
+                body { font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; max-width: 800px; margin: 0 auto; }
+                .header { text-align: center; border-bottom: 2px solid #28a745; padding-bottom: 15px; margin-bottom: 25px; }
+                .problema-box { background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px; border-left: 4px solid #007bff; }
+                .solucion-box { white-space: pre-wrap; padding: 15px; background: #fff; border: 1px solid #dee2e6; border-radius: 5px; }
+                .timestamp { color: #6c757d; font-size: 0.9em; margin-top: 5px; }
+                @media print {
+                    .no-print { display: none; }
+                    body { padding: 0; }
+                }
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <h1>Solución Matemática</h1>
+                <p><strong>MATHEUCA - Sistema Educativo Inteligente</strong></p>
+                <p class="timestamp">Generado: ${new Date().toLocaleDateString('es-ES', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                })}</p>
+            </div>
+            
+            <div class="problema-box">
+                <h3>Problema:</h3>
+                <p>${problema}</p>
+            </div>
+            
+            <div class="solucion-box">
+                <h3>Solución paso a paso:</h3>
+                ${solucion.replace(/\n/g, '<br>')}
+            </div>
+            
+            <div class="no-print" style="margin-top: 30px; text-align: center;">
+                <button onclick="window.print()" style="padding: 10px 20px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; margin-right: 10px;">
+                    Imprimir
+                </button>
+                <button onclick="window.close()" style="padding: 10px 20px; background: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                    Cerrar
+                </button>
+            </div>
+            
+            <script>
+                setTimeout(() => window.print(), 500);
+            <\/script>
+        </body>
+        </html>
+    `);
+    printWindow.document.close();
+}
+
+// Función para descargar la solución como archivo de texto
+function downloadSolution() {
+    const problema = document.querySelector('.alert-info p').innerText;
+    const solucion = document.getElementById('solution-content').innerText;
+    const fecha = new Date().toLocaleString('es-ES');
+    
+    const contenido = `SOLUCIÓN MATEMÁTICA - MATHEUCA
+================================
+
+Fecha: ${fecha}
+
+PROBLEMA:
+${problema}
+
+SOLUCIÓN PASO A PASO:
+${solucion}
+
+--- Generado automáticamente por MATHEUCA ---`;
+
+    const blob = new Blob([contenido], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `solucion_matematica_${Date.now()}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+}
+
+// Mostrar loading spinner al enviar formulario
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('solver-form');
+    const solveButton = document.getElementById('solve-button');
+    const buttonText = document.getElementById('button-text');
+    const loadingSpinner = document.getElementById('loading-spinner');
+    
+    if (form && solveButton) {
+        form.addEventListener('submit', function() {
+            buttonText.textContent = 'PROCESANDO...';
+            loadingSpinner.classList.remove('d-none');
+            solveButton.disabled = true;
+        });
+    }
+    
+    // Auto-scroll a la solución si existe
+    const solutionCard = document.getElementById('solution-card');
+    if (solutionCard) {
+        setTimeout(() => {
+            solutionCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 300);
+    }
+    
+    // Animar botones de ejemplos
+    const exampleButtons = document.querySelectorAll('.example-btn');
+    exampleButtons.forEach(button => {
+        button.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+            this.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+        });
+        
+        button.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'none';
+        });
+    });
+});
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Estilos personalizados */
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+}
+
+.bg-gradient-success {
+    background: linear-gradient(135deg, #198754 0%, #157347 100%);
+}
+
+.bg-gradient-info {
+    background: linear-gradient(135deg, #0dcaf0 0%, #0ba6c8 100%);
+}
+
+.solution-container {
+    background: linear-gradient(to right, #f8f9fa, #ffffff);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.card {
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.form-control-lg {
+    border-radius: 10px;
+    border: 2px solid #dee2e6;
+    transition: all 0.3s;
+}
+
+.form-control-lg:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.btn-lg {
+    border-radius: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.example-btn {
+    transition: all 0.3s;
+    border-radius: 10px;
+    border: 2px solid #dee2e6;
+}
+
+.example-btn:hover {
+    border-color: #0d6efd;
+    background-color: rgba(13, 110, 253, 0.05);
+}
+
+.example-icon {
+    color: #0d6efd;
+}
+
+.badge {
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+/* Animaciones */
+.animate__animated {
+    animation-duration: 0.5s;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .card-body {
+        padding: 1.5rem !important;
+    }
+    
+    .btn-group {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .btn-group .btn {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
